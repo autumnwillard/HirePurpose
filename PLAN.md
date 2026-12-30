@@ -14,6 +14,13 @@ V1 is a new app in this repo, on Rails with Hotwire and SQLite. Only the logo ca
 8. **Invitations**: set up email sending, then invite links.
 9. **Launch**: accessibility check, new README, sample data, deploy setup.
 
+## How agents build it
+
+1. Turn each spec rule into a test before building it, especially who can see which feedback.
+2. Don't change or remove those tests to make work pass without Autumn's approval.
+3. Build in small steps. Anything involving permissions gets a separate review.
+4. Check production setup explicitly: background jobs, email, file storage and backups.
+
 ## To decide
 
 - **Email provider** (before step 8).
