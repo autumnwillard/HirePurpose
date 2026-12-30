@@ -1,0 +1,85 @@
+<% content_for :title, @candidate.name %>
+<p class="crumb"><%= link_to "Home", root_path %> › <%= link_to @job.title, @job %></p>
+<div class="heading">
+  <div>
+    <h1><%= @candidate.name %></h1>
+    <p class="hint"><%= @candidate.rejected? ? "Rejected in #{@candidate.round.name}" : @candidate.round.name %></p>
+  </div>
+  <% can_give = access.can_give_feedback?(@candidate) %>
+  <%= link_to "Give feedback", edit_candidate_feedback_path(@candidate), class: "button button--primary" if can_give %>
+</div>
+
+<% if access.manager? %>
+  <div class="actions section">
+    <% if @candidate.rejected? %>
+      <%= button_to "Restore", candidate_rejection_path(@candidate), method: :delete, class: "button button--primary" %>
+    <% else %>
+      <% if (next_round = @candidate.round.next_round) %>
+        <%= button_to "Advance to #{next_round.name}", candidate_advancement_path(@candidate), params: { round_id: @candidate.round_id }, class: "button #{"button--primary" unless can_give}" %>
+      <% end %>
+      <div data-controller="modal">
+        <button type="button" class="button" data-action="modal#open">Reject</button>
+        <dialog class="dialog" data-modal-target="dialog" aria-label="Reject">
+          <h2>Reject <%= @candidate.name %>?</h2>
+          <p>They'll be hidden from the list. You can restore them later.</p>
+          <div class="actions">
+            <%= button_to "Yes, reject", candidate_rejection_path(@candidate), class: "button button--danger" %>
+            <form method="dialog"><button class="button">Cancel</button></form>
+          </div>
+        </dialog>
+      </div>
+    <% end %>
+    <%= link_to "Edit", edit_candidate_path(@candidate), class: "button" %>
+    <% if @other_jobs.any? %>
+      <div data-controller="modal">
+        <button type="button" class="button" data-action="modal#open">Copy to another job</button>
+        <dialog class="dialog" data-modal-target="dialog" aria-label="Copy to another job">
+          <h2>Copy to another job</h2>
+          <p>Contact details and files are copied. Feedback stays here.</p>
+          <%= form_with url: candidate_copies_path(@candidate) do |form| %>
+            <div class="field">
+              <%= form.label :other_job_id, "Job", class: "label" %>
+              <%= form.collection_select :other_job_id, @other_jobs, :id, :title, {}, class: "input" %>
+            </div>
+            <%= form.submit "Copy", class: "button button--primary" %>
+          <% end %>
+          <form method="dialog"><button class="button">Cancel</button></form>
+        </dialog>
+      </div>
+    <% end %>
+    <% if @candidate.deletable? %>
+      <div data-controller="modal">
+        <button type="button" class="button" data-action="modal#open">Delete</button>
+        <dialog class="dialog" data-modal-target="dialog" aria-label="Delete">
+          <h2>Delete <%= @candidate.name %>?</h2>
+          <p>Only do this for candidates added by mistake. It can't be undone.</p>
+          <%= form_with url: candidate_path(@candidate), method: :delete do |form| %>
+            <div class="field">
+              <%= form.label :confirmation, "Type “delete” to confirm", class: "label" %>
+              <%= form.text_field :confirmation, required: true, pattern: "\\s*[Dd][Ee][Ll][Ee][Tt][Ee]\\s*", autocomplete: "off", class: "input" %>
+            </div>
+            <%= form.submit "Yes, delete", class: "button button--danger" %>
+          <% end %>
+          <form method="dialog"><button class="button">Cancel</button></form>
+        </dialog>
+      </div>
+    <% end %>
+  </div>
+<% end %>
+
+<%= render "candidates/details", candidate: @candidate %>
+
+<h2>Feedback</h2>
+<% faces = access.faces_for(@candidate) %>
+<% if (pending = faces.reject(&:evaluation)).any? %>
+  <p class="waiting">
+    <% pending.each do |pending_face| %><span class="waiting__person"><%= face :pending, reviewer: pending_face.user %> <%= pending_face.user == Current.user ? "Waiting on you" : pending_face.user.name %></span><% end %>
+  </p>
+<% end %>
+<% @feedback.each do |round, evaluations| %>
+  <h3><%= round.name %></h3>
+  <% evaluations.each do |evaluation| %>
+    <article class="card section"><%= render "evaluations/evaluation", evaluation: evaluation %></article>
+  <% end %>
+<% end %>
+<% if @feedback.empty? %><p class="hint">There's no feedback for you to see yet.</p><% end %>

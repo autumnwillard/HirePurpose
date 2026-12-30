@@ -6,13 +6,13 @@ V1 is a new app in this repo, on Rails with Hotwire and SQLite. Only the logo ca
 
 1. **Foundation** (done): replace the old app with a newly generated one on Ruby 4.0 and Rails 8.1, bring over the logo, and set up login, password reset, and CI on pushes to `master`.
 2. **Design base** (done): color tokens, fonts, light and dark, shared buttons, inputs and cards. Draw the five faces and the pending face, and check them at small and large sizes.
-3. **Accounts and jobs**: signing up creates an account. Jobs, members and roles, metrics with weights, questions under metrics, rounds and reviewers.
-4. **Candidates**: add with contact fields and files, copy to another job, advance, reject, restore, delete.
-5. **Feedback**: metric ratings and notes, question notes, overall note, suggested status, drafts, submit.
-6. **Visibility and ranking**: round sharing, then the job page with faces and rankings built from only what the viewer can see. Test every sharing case here; a mistake leaks private feedback.
-7. **Home**: candidates waiting on your feedback, across jobs.
-8. **Invitations**: set up email sending, then invite links.
-9. **Launch**: accessibility check, new README, sample data, deploy setup.
+3. **Accounts and jobs** (done): signing up creates an account. Jobs, members and roles, metrics with weights, questions under metrics, rounds and reviewers.
+4. **Candidates** (done): add with contact fields and files, copy to another job, advance, reject, restore, delete.
+5. **Feedback** (done): metric ratings and notes, question notes, overall note, suggested status, drafts, submit.
+6. **Visibility and ranking** (done): round sharing, then the job page with faces and rankings built from only what the viewer can see. Test every sharing case here; a mistake leaks private feedback.
+7. **Home** (done): candidates waiting on your feedback, across jobs.
+8. **Invitations** (done): set up email sending, then invite links.
+9. **Launch** (done): accessibility check, new README, sample data, production settings. Not deployed.
 
 ## How agents build it
 
@@ -21,6 +21,6 @@ V1 is a new app in this repo, on Rails with Hotwire and SQLite. Only the logo ca
 3. Build in small steps. Anything involving permissions gets a separate review.
 4. Check production setup explicitly: background jobs, email, file storage and backups.
 
-## To decide
+## Before deploying
 
-- **Email provider** (before step 8).
+See the checklist in [README.md](README.md#before-the-first-deploy). An email provider still has to be chosen.

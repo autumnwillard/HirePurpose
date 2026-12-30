@@ -1,0 +1,25 @@
+<header class="evaluation__header">
+  <%= face evaluation.status, size: :medium %>
+  <div>
+    <strong><%= evaluation.user.name %></strong>
+    <div><%= Status[evaluation.status].name %></div>
+  </div>
+</header>
+<%= simple_format evaluation.overall_note if evaluation.overall_note.present? %>
+<% scores = evaluation.scores.index_by(&:metric_id) %>
+<% answers = evaluation.question_notes.index_by(&:question_id) %>
+<dl class="scores">
+  <% evaluation.candidate.job.metrics.includes(:questions).each do |metric| %>
+    <% score = scores[metric.id] %>
+    <div>
+      <dt><%= metric.name %> <span class="hint"><%= metric.weight %>%</span></dt>
+      <dd><strong><%= score.value %></strong> <span class="hint">out of 5</span></dd>
+      <% if score.note.present? %><dd class="scores__note"><%= simple_format score.note %></dd><% end %>
+      <% metric.questions.each do |question| %>
+        <% if (note = answers[question.id]&.note).present? %>
+          <dd class="scores__note"><em><%= question.text %></em><%= simple_format note %></dd>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</dl>

@@ -1,0 +1,29 @@
+<% prefix = round.persisted? ? dom_id(round) : "new_round" %>
+<%= form_with model: [ @job, round ], namespace: prefix do |form| %>
+  <div class="field">
+    <%= form.label :name, "Round name", class: "label" %>
+    <%= form.text_field :name, required: true, class: "input" %>
+  </div>
+
+  <fieldset class="field">
+    <legend class="label">Reviewers</legend>
+    <%= hidden_field_tag "round[user_ids][]", "", id: nil %>
+    <% @job.users.order(:name).each do |user| %>
+      <label class="check"><%= check_box_tag "round[user_ids][]", user.id, round.reviewers.include?(user), id: nil %> <%= user.name %></label>
+    <% end %>
+  </fieldset>
+
+  <fieldset class="field sharing">
+    <legend class="label">Who can see this round's feedback</legend>
+    <%= hidden_field_tag "round[viewer_round_ids][]", "", id: nil %>
+    <label class="check"><%= radio_button_tag "round[sharing]", "private", !round.shared?, id: nil %> Private: only hiring managers</label>
+    <label class="check"><%= radio_button_tag "round[sharing]", "shared", round.shared?, id: nil, data: { shared: true } %> Shared with reviewers in…</label>
+    <div class="sharing__rounds">
+      <% @job.rounds.each do |other| %>
+        <label class="check"><%= check_box_tag "round[viewer_round_ids][]", other.id, round.viewer_rounds.include?(other), id: nil %> <%= other.name %><%= " (this round, after they submit their own)" if other == round %></label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <%= form.submit round.persisted? ? "Save round" : "Add round", class: "button #{"button--primary" if round.persisted?}" %>
+<% end %>

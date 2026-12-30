@@ -1,0 +1,86 @@
+require "application_system_test_case"
+
+class HiringTest < ApplicationSystemTestCase
+  test "from a new job to a ranked candidate" do
+    sign_in users(:one)
+    click_on "New job"
+    fill_in "Title", with: "Designer"
+
+    # Adding resets weights to even. Removing does too, unless it was cleared first.
+    assert_equal %w[ 34 33 33 ], weights
+    click_on "Add metric"
+    assert_equal %w[ 25 25 25 25 ], weights
+    within(metric_rows.last) { click_on "Remove", match: :first }
+    assert_equal %w[ 34 33 33 ], weights
+    set_weights 70, 30, ""
+    within(metric_rows.last) { click_on "Remove", match: :first }
+    assert_equal %w[ 70 30 ], weights
+    assert_text "Total: 100%"
+
+    within metric_rows.first do
+      click_on "Add an interview question"
+      fill_in "Interview question", with: "Tell me about a project"
+      check "Required"
+    end
+    click_on "Add round"
+    all("[name='round_names[]']").last.set("Final")
+    click_on "Create job"
+
+    assert_text "Job created"
+    fill_in "Email", with: users(:two).email_address
+    click_on "Add"
+    assert_text "Theo Two was added."
+
+    click_on "Candidates"
+    click_on "Add candidate"
+    fill_in "Name", with: "Cam Candidate"
+    attach_file "Resume", file_fixture("resume.txt")
+    click_on "Add candidate"
+    assert_text "Cam Candidate was added."
+    click_on "Sign out"
+
+    sign_in users(:two)
+    click_on "Give feedback for Cam Candidate"
+    rate "Skills", 5
+    rate "Experience", 2
+    assert_text "Use the suggestion: Strong contender"
+    click_on "Submit feedback"
+    assert_text "Add a note for “Tell me about a project”"
+    fill_in "Tell me about a project (required)", with: "Clear and honest"
+    click_on "Submit feedback"
+    assert_text "Feedback submitted."
+    click_on "Sign out"
+
+    sign_in users(:one)
+    click_on "Designer"
+    find("[aria-label='Theo Two: Strong contender']").click
+    within("dialog[open]") { assert_text "Clear and honest" and click_on "Close" }
+    click_on "Cam Candidate"
+    click_on "Advance to Final"
+    assert_text "Cam Candidate moved to Final."
+    click_on "Reject"
+    click_on "Yes, reject"
+    assert_text "Cam Candidate was moved to Rejected."
+    click_on "Rejected (1)"
+    click_on "Cam Candidate"
+    click_on "Restore"
+    assert_text "Cam Candidate is back in Final."
+  end
+
+  private
+    def sign_in(user)
+      visit root_path
+      fill_in "Email", with: user.email_address
+      fill_in "Password", with: "password"
+      click_on "Sign in"
+      assert_text "Waiting on you"
+    end
+
+    def metric_rows = all(".metric-row")
+    def weights = all("[data-weight]").map(&:value)
+    def set_weights(*values) = all("[data-weight]").zip(values).each { |input, value| input.fill_in(with: value) }
+
+    def rate(metric, value)
+      find("fieldset", text: /\A#{metric}/).find("input[type=radio][value='#{value}']", visible: :all).click
+    end
+end

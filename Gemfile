@@ -52,6 +52,9 @@ group :development, :test do
 end
 
 group :development do
+  # Opens emails in the browser instead of sending them [https://github.com/ryanb/letter_opener]
+  gem "letter_opener"
+
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
 end

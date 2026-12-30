@@ -7,7 +7,7 @@ image: hire_purpose
 # Deploy to these servers.
 servers:
   web:
-    - 192.168.0.1
+    - 192.168.0.1 # Placeholder. Set the real server only when you're ready to replace the live app.
   # job:
   #   hosts:
   #     - 192.168.0.1
@@ -20,9 +20,9 @@ servers:
 #
 # Don't use this when deploying to multiple web servers (then you have to terminate SSL at your load balancer).
 #
-# proxy:
-#   ssl: true
-#   host: app.example.com
+proxy:
+  ssl: true
+  host: hirepurpose.app
 
 # Where you keep your container images.
 registry:

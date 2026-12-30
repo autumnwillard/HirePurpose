@@ -14,6 +14,9 @@ module HirePurpose
     # Uploads are resumes and cover letters, so no image resizing.
     config.active_storage.variant_processor = :disabled
 
+    # Files are private, so there are no public file links. See CandidateFilesController.
+    config.active_storage.draw_routes = false
+
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.

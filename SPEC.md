@@ -15,7 +15,7 @@ Anyone assigned to a round, hiring managers included, gives feedback in it.
 
 Everyone belongs to one company account. Nothing crosses accounts.
 
-**Invitations**: a hiring manager invites someone to a job by email, as a panelist or hiring manager. The emailed link joins them to the company account and the job. Someone already in the account is just added to the job.
+**Invitations**: a hiring manager invites someone to a job by email, as a panelist or hiring manager. The emailed link joins them to the company account and the job. Someone already in the account is just added to the job. The manager picks which rounds they review. Links work once, for 14 days, and can be canceled.
 
 ## Rounds
 
@@ -26,6 +26,8 @@ A job has an ordered list of rounds (e.g. Screen → Panel → Final), each with
 - Metrics are the same in every round.
 
 **Sharing** is set per round and defaults to Private. Hiring managers always see everything.
+Sharing takes effect for a candidate once they reach the viewer's round.
+
 - **Private**: no one else sees this round's feedback, including others in the round.
 - **Shared with…**: pick which rounds can see it, this round included. E.g. share Screen with Final but not Panel. Reviewers in the same round see each other's feedback only after submitting their own.
 
@@ -34,7 +36,7 @@ A job has an ordered list of rounds (e.g. Screen → Panel → Final), each with
 1. **Create job**: title, description, metrics, optional interview questions, rounds. Each question belongs to one metric. Each metric is rated 1–5 and has a weight. Weights start even and can be adjusted as long as they total 100%.
    - Weights are whole percents. An uneven split gives the leftover to the first metrics (34 / 33 / 33).
    - Adding a metric resets weights to even. Removing one does too, unless the remaining weights already total 100% (its weight was cleared first).
-   - Metrics and weights lock once the first feedback on the job is submitted, so submitted scores never change.
+   - Metrics, weights and questions lock once the first feedback on the job is submitted, so submitted feedback never changes.
 2. **Add candidate**: name required; email, phone, LinkedIn, portfolio, resume, cover letter optional. Starts in the first round. Can be copied to another job; feedback stays with the original job.
 3. **Give feedback**: rate each metric 1–5, each with its own optional note, plus a separate overall note. The app suggests a status from the weighted average; the reviewer can pick another. Save as a draft anytime; drafts are private. Submitted feedback can't be edited.
    - Interview questions appear under their metric, each with a space for the reviewer's thoughts on the candidate's answer. Questions aren't scored separately; the answers inform the metric's 1–5 rating, which carries the weight.
@@ -67,7 +69,7 @@ The job page groups candidates by round. Within each round, candidates are sorte
 
 Ranking uses only the feedback the viewer can see, so the order never hints at private scores. Two people may see the same candidates in a different order.
 
-Each row shows one face per reviewer, earlier rounds included (as sharing allows); pending reviewers show a blank face.
+Each row shows one face per reviewer, earlier rounds included (as sharing allows); pending reviewers in the current round show a blank face. Panelists see other people's pending faces only when they can see that round's feedback.
 
 ## Data model
 
@@ -75,7 +77,7 @@ Each row shows one face per reviewer, earlier rounds included (as sharing allows
 - `users` (account)
 - `jobs` (account, title, description)
 - `job_members` (job, user, role: manager | panelist)
-- `invitations` (job, email, role, invited by, accepted_at)
+- `invitations` (job, email, role, rounds, invited by, accepted_at)
 - `rounds` (job, name, position)
 - `round_reviewers` (round, user)
 - `round_shares` (round, viewer round)

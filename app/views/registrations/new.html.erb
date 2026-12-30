@@ -1,0 +1,35 @@
+<% content_for :title, "Sign up" %>
+
+<div class="card card--narrow">
+  <h1>Sign up</h1>
+  <p class="hint">This starts a new company account. If your team already uses HirePurpose, ask for an invitation.</p>
+  <% if @user.errors.any? || @user.account.errors.any? %>
+    <div class="message" role="alert">
+      <% @user.account.errors.full_messages.each do |message| %><div>Company <%= message.downcase %></div><% end %>
+      <% @user.errors.reject { |error| error.attribute == :account }.each do |error| %><div><%= error.full_message %></div><% end %>
+    </div>
+  <% end %>
+
+  <%= form_with model: @user, url: registration_path, method: :post do |form| %>
+    <div class="field">
+      <%= form.label :name, "Your name", class: "label" %>
+      <%= form.text_field :name, required: true, autofocus: true, autocomplete: "name", class: "input" %>
+    </div>
+    <div class="field">
+      <%= form.label :company, class: "label" %>
+      <%= form.text_field :company, value: @user.account.name, required: true, autocomplete: "organization", class: "input" %>
+    </div>
+    <div class="field">
+      <%= form.label :email_address, "Email", class: "label" %>
+      <%= form.email_field :email_address, required: true, autocomplete: "username", class: "input" %>
+    </div>
+    <div class="field">
+      <%= form.label :password, class: "label" %>
+      <%= form.password_field :password, required: true, autocomplete: "new-password", minlength: 8, maxlength: 72, class: "input" %>
+      <p class="hint">At least 8 characters.</p>
+    </div>
+    <%= form.submit "Sign up", class: "button button--primary" %>
+  <% end %>
+
+  <p><%= link_to "Already have an account? Sign in", new_session_path %></p>
+</div>

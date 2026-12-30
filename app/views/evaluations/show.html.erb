@@ -1,0 +1,5 @@
+<% content_for :title, "Feedback on #{@candidate.name}" %>
+<%= turbo_frame_tag "modal" do %>
+  <p class="hint"><%= link_to @candidate.name, @candidate, data: { turbo_frame: "_top" } %> · <%= @evaluation.round.name %></p>
+  <%= render "evaluation", evaluation: @evaluation %>
+<% end %>

@@ -1,2 +1,33 @@
-<h1>Home</h1>
-<p>Nothing is waiting on you.</p>
+<% content_for :title, "Home" %>
+
+<h1>Waiting on you</h1>
+<% if @waiting.any? %>
+  <ul class="list">
+    <% @waiting.each do |candidate| %>
+      <li class="card row">
+        <div class="row__main">
+          <strong><%= link_to candidate.name, candidate %></strong>
+          <div class="hint"><%= candidate.job.title %> · <%= candidate.round.name %></div>
+        </div>
+        <% draft = @draft_candidate_ids.include?([ candidate.id, candidate.round_id ]) %>
+        <%= link_to draft ? "Finish draft" : "Give feedback", edit_candidate_feedback_path(candidate), class: "button button--primary", aria: { label: "#{draft ? "Finish draft" : "Give feedback"} for #{candidate.name}" } %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="card">Nothing is waiting on you.</p>
+<% end %>
+
+<div class="heading">
+  <h2>Your jobs</h2>
+  <%= link_to "New job", new_job_path, class: "button" %>
+</div>
+<% if @jobs.any? %>
+  <ul class="list">
+    <% @jobs.each do |job| %>
+      <li class="card"><strong><%= link_to job.title, job %></strong></li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="card">Create a job to start adding candidates.</p>
+<% end %>

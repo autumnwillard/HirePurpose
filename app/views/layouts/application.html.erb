@@ -28,7 +28,12 @@
       <%= link_to root_path do %>
         <%= logo %>
       <% end %>
-      <%= button_to "Sign out", session_path, method: :delete, class: "button" if authenticated? %>
+      <% if authenticated? %>
+        <div class="site-header__user">
+          <span class="hint"><%= Current.user.name %></span>
+          <%= button_to "Sign out", session_path, method: :delete, class: "button" %>
+        </div>
+      <% end %>
     </header>
 
     <main>
@@ -37,5 +42,10 @@
 
       <%= yield %>
     </main>
+
+    <dialog class="dialog" data-controller="modal" aria-label="Feedback">
+      <%= turbo_frame_tag "modal", data: { action: "turbo:frame-load->modal#open" } %>
+      <form method="dialog"><button class="button">Close</button></form>
+    </dialog>
   </body>
 </html>

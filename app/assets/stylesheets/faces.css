@@ -12,6 +12,7 @@
   svg { display: block; width: 100%; height: 100%; overflow: visible; }
 }
 
+.face--medium { width: 4rem; }
 .face--large { width: 6rem; }
 
 .face--hell_no { --face-fill: #C8402F; }
@@ -46,4 +47,5 @@
   transform: translateX(-50%);
 }
 
-.face:hover::after { opacity: 1; }
+.face:hover::after,
+a:focus-visible > .face::after { opacity: 1; }

@@ -1,0 +1,13 @@
+<% details = {
+  "Email" => (mail_to(candidate.email) if candidate.email),
+  "Phone" => candidate.phone,
+  "LinkedIn" => (link_to("View profile", candidate.linkedin_url, target: "_blank", rel: "noopener noreferrer") if candidate.linkedin_url),
+  "Portfolio" => (link_to("View portfolio", candidate.portfolio_url, target: "_blank", rel: "noopener noreferrer") if candidate.portfolio_url),
+  "Resume" => (link_to(candidate.resume.filename, candidate_file_path(candidate, :resume), target: "_blank", rel: "noopener") if candidate.resume.attached?),
+  "Cover letter" => (link_to(candidate.cover_letter.filename, candidate_file_path(candidate, :cover_letter), target: "_blank", rel: "noopener") if candidate.cover_letter.attached?)
+}.compact %>
+<% if details.any? %>
+  <dl class="card details section">
+    <% details.each do |name, value| %><div><dt><%= name %></dt><dd><%= value %></dd></div><% end %>
+  </dl>
+<% end %>

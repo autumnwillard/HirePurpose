@@ -82,3 +82,18 @@ main {
 .logo { display: block; width: 11rem; }
 .logo svg { display: block; width: 100%; height: auto; }
 .logo path[aria-label] { fill: var(--accent) !important; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.site-header__user { display: flex; align-items: center; gap: 1rem; }
+
+@media (max-width: 32rem) {
+  .site-header__user .hint { display: none; }
+}

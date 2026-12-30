@@ -1,0 +1,71 @@
+<% content_for :title, "Feedback on #{@candidate.name}" %>
+<p class="crumb"><%= link_to "Home", root_path %> › <%= link_to @job.title, @job %> › <%= link_to @candidate.name, @candidate %></p>
+<h1>How do you feel about <%= @candidate.name %>?</h1>
+<p class="hint"><%= @candidate.round.name %> · Drafts are private. You can't edit feedback after you submit it.</p>
+
+<% if @evaluation.errors.any? %>
+  <div class="message" role="alert">
+    Saved as a draft. Before you submit:
+    <ul><% @evaluation.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
+  </div>
+<% end %>
+
+<%= render "candidates/details", candidate: @candidate %>
+
+<% scores = @evaluation.scores.index_by(&:metric_id) %>
+<% answers = @evaluation.question_notes.index_by(&:question_id) %>
+<%= form_with url: candidate_feedback_path(@candidate), method: :patch, data: { controller: "suggestion", action: "change->suggestion#update", suggestion_statuses_value: Status::ALL.reverse.map { |s| { name: s.name, from: s.from.to_f } }.to_json } do %>
+  <%= hidden_field_tag :round_id, @candidate.round_id, id: nil %>
+
+  <% @job.metrics.includes(:questions).each do |metric| %>
+    <% score = scores[metric.id] %>
+    <fieldset class="card section">
+      <legend class="visually-hidden"><%= metric.name %></legend>
+      <h2><%= metric.name %> <span class="hint"><%= metric.weight %>%</span></h2>
+      <div class="rating" data-suggestion-target="metric" data-weight="<%= metric.weight %>">
+        <% (1..5).each do |value| %>
+          <label><%= radio_button_tag "feedback[scores][#{metric.id}][value]", value, score&.value == value, id: nil %><span><%= value %></span></label>
+        <% end %>
+        <span class="hint">1 is weakest, 5 is strongest</span>
+      </div>
+      <% metric.questions.each do |question| %>
+        <div class="field">
+          <label class="label" for="question_<%= question.id %>"><%= question.text %><%= " (required)" if question.required %></label>
+          <%= text_area_tag "feedback[answers][#{question.id}]", answers[question.id]&.note, id: "question_#{question.id}", rows: 3, class: "input", placeholder: "What did you think of their answer?" %>
+        </div>
+      <% end %>
+      <div class="field">
+        <label class="label" for="metric_<%= metric.id %>_note">Note (optional)</label>
+        <%= text_area_tag "feedback[scores][#{metric.id}][note]", score&.note, id: "metric_#{metric.id}_note", rows: 2, class: "input" %>
+      </div>
+    </fieldset>
+  <% end %>
+
+  <fieldset class="card section">
+    <legend class="visually-hidden">Overall</legend>
+    <h2>Overall</h2>
+    <label class="check">
+      <%= radio_button_tag "feedback[status]", "", @evaluation.status.nil?, id: nil %>
+      <span>Use the suggestion: <strong data-suggestion-target="name"><%= @evaluation.suggested_status&.name || "rate the metrics to see one" %></strong></span>
+    </label>
+    <p class="hint">Or pick how you feel:</p>
+    <div class="status-picker">
+      <% Status::ALL.each do |status| %>
+        <label data-suggestion-target="face" data-name="<%= status.name %>">
+          <%= radio_button_tag "feedback[status]", status.key, @evaluation.status == status.key.to_s, id: nil %>
+          <%= face status.key, size: :large %>
+          <span aria-hidden="true"><%= status.name %></span>
+        </label>
+      <% end %>
+    </div>
+    <div class="field">
+      <label class="label" for="overall_note">Overall note (optional)</label>
+      <%= text_area_tag "feedback[overall_note]", @evaluation.overall_note, id: "overall_note", rows: 4, class: "input" %>
+    </div>
+  </fieldset>
+
+  <div class="actions">
+    <button class="button button--primary" name="submit" value="1">Submit feedback</button>
+    <button class="button">Save draft</button>
+  </div>
+<% end %>

@@ -1,12 +1,5 @@
 module FacesHelper
-  FACE_NAMES = {
-    hell_no: "Hell no",
-    not_a_fit: "Not a fit",
-    on_the_fence: "On the fence",
-    strong_contender: "Strong contender",
-    hire_this_person: "Hire this person",
-    pending: "Pending"
-  }.freeze
+  FACE_NAMES = Status::ALL.to_h { |status| [ status.key, status.name ] }.merge(pending: "Pending").freeze
 
   # Brows and mouth for each face. Pending has no expression.
   FACE_LINES = {
@@ -17,9 +10,10 @@ module FacesHelper
     hire_this_person: [ "M30 44 Q36 38 42 44", "M58 44 Q64 38 70 44", "M31 64 Q50 90 69 64" ]
   }.freeze
 
-  def face(status, size: :small)
+  # reviewer adds whose feedback it is to the hover name.
+  def face(status, size: :small, reviewer: nil)
     status = status.to_sym
-    name = FACE_NAMES.fetch(status)
+    name = [ reviewer&.name, FACE_NAMES.fetch(status) ].compact.join(": ")
 
     tag.span class: [ "face", "face--#{size}", "face--#{status}" ], role: "img", aria: { label: name }, data: { name: name } do
       render "shared/face", crown: status == :hire_this_person, lines: FACE_LINES[status]
