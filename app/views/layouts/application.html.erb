@@ -24,16 +24,16 @@
   </head>
 
   <body>
-    <header>
+    <header class="site-header">
       <%= link_to root_path do %>
-        <%= image_tag "HirePurposeLogo.svg", alt: "HirePurpose", width: 220 %>
+        <%= logo %>
       <% end %>
-      <%= button_to "Sign out", session_path, method: :delete if authenticated? %>
+      <%= button_to "Sign out", session_path, method: :delete, class: "button" if authenticated? %>
     </header>
 
     <main>
-      <%= tag.div(flash[:alert], role: "alert") if flash[:alert] %>
-      <%= tag.div(flash[:notice], role: "status") if flash[:notice] %>
+      <%= tag.div(flash[:alert], class: "message", role: "alert") if flash[:alert] %>
+      <%= tag.div(flash[:notice], class: "message", role: "status") if flash[:notice] %>
 
       <%= yield %>
     </main>

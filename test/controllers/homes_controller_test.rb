@@ -10,6 +10,6 @@ class HomesControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:one)
     get root_path
     assert_response :success
-    assert_select "img[alt=HirePurpose]"
+    assert_select ".logo[aria-label=HirePurpose] svg"
   end
 end

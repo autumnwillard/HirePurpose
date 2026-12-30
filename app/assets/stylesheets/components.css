@@ -1,0 +1,87 @@
+/* Buttons */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 2px solid var(--muted);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: 800 1rem/1.2 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover { border-color: var(--text); }
+  &:active { transform: translateY(1px); }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+.button--primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Only for the confirmation step of reject and delete. */
+.button--danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+/* Cards */
+
+.card {
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+
+  > :last-child { margin-bottom: 0; }
+  > form + p { margin-top: 1.25rem; }
+}
+
+.card--narrow {
+  max-width: 26rem;
+  margin: 1rem auto;
+}
+
+/* Forms */
+
+.field { margin-bottom: 1.25rem; }
+
+.label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 800;
+}
+
+.input {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.85rem;
+  border: 2px solid var(--muted);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+
+  &::placeholder { color: var(--muted); opacity: 1; }
+}
+
+.hint { color: var(--muted); font-size: 0.9375rem; }
+
+/* Messages */
+
+.message {
+  margin-bottom: 1rem;
+  padding: 0.85rem 1.1rem;
+  border: 2px solid var(--muted);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-weight: 700;
+}

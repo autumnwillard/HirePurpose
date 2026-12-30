@@ -1,14 +1,17 @@
 <% content_for :title, "New password" %>
-<h1>Choose a new password</h1>
 
-<%= form_with url: password_path(params[:token]), method: :put do |form| %>
-  <p>
-    <%= form.label :password, "New password" %>
-    <%= form.password_field :password, required: true, autocomplete: "new-password", minlength: 8, maxlength: 72 %>
-  </p>
-  <p>
-    <%= form.label :password_confirmation, "Repeat new password" %>
-    <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", minlength: 8, maxlength: 72 %>
-  </p>
-  <%= form.submit "Save password" %>
-<% end %>
+<div class="card card--narrow">
+  <h1>Choose a new password</h1>
+
+  <%= form_with url: password_path(params[:token]), method: :put do |form| %>
+    <div class="field">
+      <%= form.label :password, "New password", class: "label" %>
+      <%= form.password_field :password, required: true, autocomplete: "new-password", minlength: 8, maxlength: 72, class: "input" %>
+    </div>
+    <div class="field">
+      <%= form.label :password_confirmation, "Repeat new password", class: "label" %>
+      <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", minlength: 8, maxlength: 72, class: "input" %>
+    </div>
+    <%= form.submit "Save password", class: "button button--primary" %>
+  <% end %>
+</div>

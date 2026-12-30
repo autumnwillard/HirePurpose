@@ -1,0 +1,42 @@
+<% content_for :title, "Design" %>
+<h1>Design</h1>
+
+<section class="card" style="margin-bottom: 1.5rem">
+  <h2>Faces</h2>
+  <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 1.5rem">
+    <% FacesHelper::FACE_NAMES.each do |status, name| %>
+      <div style="width: 8.5rem; text-align: center">
+        <%= face status, size: :large %>
+        <div style="font-weight: 800"><%= name %></div>
+      </div>
+    <% end %>
+  </div>
+  <div style="display: flex; gap: 0.35rem">
+    <% FacesHelper::FACE_NAMES.each_key do |status| %><%= face status %><% end %>
+  </div>
+</section>
+
+<section class="card" style="margin-bottom: 1.5rem">
+  <h2>Buttons</h2>
+  <div style="display: flex; flex-wrap: wrap; gap: 0.75rem">
+    <button type="button" class="button button--primary">Submit feedback</button>
+    <button type="button" class="button">Save draft</button>
+    <button type="button" class="button button--danger">Yes, delete</button>
+    <button type="button" class="button" disabled>Disabled</button>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Form</h2>
+  <div class="field">
+    <label class="label" for="example_name">Name</label>
+    <input class="input" id="example_name" placeholder="Candidate name">
+  </div>
+  <div class="field">
+    <label class="label" for="example_note">Overall note</label>
+    <textarea class="input" id="example_note" rows="3"></textarea>
+    <p class="hint">Only you can see drafts.</p>
+  </div>
+  <div class="message">Feedback submitted.</div>
+  <p>Body text with <a href="#">a link</a>.</p>
+</section>

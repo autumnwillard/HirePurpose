@@ -5,7 +5,7 @@ How V1 gets built. What it does is in [SPEC.md](SPEC.md); how it looks is in [DE
 V1 is a new app in this repo, on Rails with Hotwire and SQLite. Only the logo carries over from the old version; no other code or data does. Each step ships with tests and leaves the app working.
 
 1. **Foundation** (done): replace the old app with a newly generated one on Ruby 4.0 and Rails 8.1, bring over the logo, and set up login, password reset, and CI on pushes to `master`.
-2. **Design base**: color tokens, fonts, light and dark, shared buttons, inputs and cards. Draw the five faces and the pending face, and check them at small and large sizes.
+2. **Design base** (done): color tokens, fonts, light and dark, shared buttons, inputs and cards. Draw the five faces and the pending face, and check them at small and large sizes.
 3. **Accounts and jobs**: signing up creates an account. Jobs, members and roles, metrics with weights, questions under metrics, rounds and reviewers.
 4. **Candidates**: add with contact fields and files, copy to another job, advance, reject, restore, delete.
 5. **Feedback**: metric ratings and notes, question notes, overall note, suggested status, drafts, submit.
