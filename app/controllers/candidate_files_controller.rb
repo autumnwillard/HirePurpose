@@ -6,7 +6,7 @@ class CandidateFilesController < ApplicationController
   before_action :set_candidate
 
   def show
-    file = @candidate.public_send(params[:kind])
+    file = params[:kind] == "resume" ? @candidate.resume : @candidate.cover_letter
     raise ActiveRecord::RecordNotFound unless file.attached?
 
     response.headers["Cache-Control"] = "private, no-store"

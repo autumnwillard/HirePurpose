@@ -25,8 +25,7 @@ A job has an ordered list of rounds (e.g. Screen → Panel → Final), each with
 - The hiring manager advances or rejects. Advancing doesn't require all feedback; unsubmitted feedback from that round is left behind.
 - Metrics are the same in every round.
 
-**Sharing** is set per round and defaults to Private. Hiring managers always see everything.
-Sharing takes effect for a candidate once they reach the viewer's round.
+**Sharing** is set per round and defaults to Private. Hiring managers always see all submitted feedback. Sharing takes effect for a candidate once they reach the viewer's round.
 
 - **Private**: no one else sees this round's feedback, including others in the round.
 - **Shared with…**: pick which rounds can see it, this round included. E.g. share Screen with Final but not Panel. Reviewers in the same round see each other's feedback only after submitting their own.
