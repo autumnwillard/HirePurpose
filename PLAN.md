@@ -2,9 +2,9 @@
 
 How V1 gets built. What it does is in [SPEC.md](SPEC.md); how it looks is in [DESIGN.md](DESIGN.md).
 
-The rebuild stays in this repo, on Rails with Hotwire and SQLite. Login, password reset, Kamal and the logo stay. The candidate model, screens and styles are replaced. Each step ships with tests and leaves the app working.
+The rebuild stays in this repo, on Rails with Hotwire and SQLite. Login, password reset, Kamal and the logo stay. The candidate model, screens and styles are replaced. The database starts fresh; no data carries over from the current app. Each step ships with tests and leaves the app working.
 
-1. **Foundation**: upgrade Ruby and Rails, run CI on pushes to `master` (it currently watches `main`), remove the old candidate code.
+1. **Foundation**: upgrade to Ruby 4.0 and Rails 8.1, run CI on pushes to `master` (it currently watches `main`), remove the old candidate code.
 2. **Design base**: color tokens, fonts, light and dark, shared buttons, inputs and cards. Draw the five faces and the pending face, and check them at small and large sizes.
 3. **Accounts and jobs**: signing up creates an account. Jobs, members and roles, metrics with weights, questions under metrics, rounds and reviewers.
 4. **Candidates**: add with contact fields and files, copy to another job, advance, reject, restore, delete.
@@ -16,6 +16,4 @@ The rebuild stays in this repo, on Rails with Hotwire and SQLite. Login, passwor
 
 ## To decide
 
-- **Existing production data** (before step 1): keep anything from the current app, or start fresh?
-- **Editing a job after feedback exists** (before step 5): changing metrics or weights would change submitted scores. Suggested: lock metrics and weights once the first feedback is submitted.
 - **Email provider** (before step 8).

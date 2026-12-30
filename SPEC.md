@@ -34,6 +34,7 @@ A job has an ordered list of rounds (e.g. Screen → Panel → Final), each with
 1. **Create job**: title, description, metrics, optional interview questions, rounds. Each question belongs to one metric. Each metric is rated 1–5 and has a weight. Weights start even and can be adjusted as long as they total 100%.
    - Weights are whole percents. An uneven split gives the leftover to the first metrics (34 / 33 / 33).
    - Adding a metric resets weights to even. Removing one does too, unless the remaining weights already total 100% (its weight was cleared first).
+   - Metrics and weights lock once the first feedback on the job is submitted, so submitted scores never change.
 2. **Add candidate**: name required; email, phone, LinkedIn, portfolio, resume, cover letter optional. Starts in the first round. Can be copied to another job; feedback stays with the original job.
 3. **Give feedback**: rate each metric 1–5, each with its own optional note, plus a separate overall note. The app suggests a status from the weighted average; the reviewer can pick another. Save as a draft anytime; drafts are private. Submitted feedback can't be edited.
    - Interview questions appear under their metric, each with a space for the reviewer's thoughts on the candidate's answer. Questions aren't scored separately; the answers inform the metric's 1–5 rating, which carries the weight.
