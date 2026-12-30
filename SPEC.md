@@ -15,7 +15,7 @@ Anyone assigned to a round, hiring managers included, gives feedback in it.
 
 Everyone belongs to one company account. Nothing crosses accounts.
 
-**Invitations**: a hiring manager invites someone to a job by email, as a panelist or hiring manager. The emailed link joins them to the company account and the job. Someone already in the account is just added to the job. The manager picks which rounds they review. Links work once, for 14 days, and can be canceled.
+**Invitations**: a hiring manager invites someone to a job by email, as a panelist or hiring manager. The emailed link joins them to the company account and the job. Someone already in the account is just added to the job. The manager picks which rounds they review. Links work once, for 14 days after the invitation, and can be canceled. Inviting someone again replaces the old link.
 
 ## Rounds
 
@@ -68,7 +68,7 @@ The job page groups candidates by round. Within each round, candidates are sorte
 
 Ranking uses only the feedback the viewer can see, so the order never hints at private scores. Two people may see the same candidates in a different order.
 
-Each row shows one face per reviewer, earlier rounds included (as sharing allows); pending reviewers in the current round show a blank face. Panelists see other people's pending faces only when they can see that round's feedback.
+Each row shows one face per reviewer per round, earlier rounds included (as sharing allows); pending reviewers in the current round show a blank face. Panelists see other people's pending faces only when they can see that round's feedback.
 
 ## Data model
 

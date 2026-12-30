@@ -29,6 +29,15 @@ class Job < ApplicationRecord
     end
   end
 
+  # Runs one change to this job at a time, on fresh data. Anything that submits
+  # feedback, or changes who can give it or what it's worth, goes through here.
+  def exclusively
+    with_lock do
+      self.class.connection_pool.with_connection(&:clear_query_cache)
+      yield
+    end
+  end
+
   def managed_by?(user)
     job_members.manager.exists?(user: user)
   end

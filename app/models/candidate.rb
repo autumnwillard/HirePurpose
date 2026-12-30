@@ -42,14 +42,16 @@ class Candidate < ApplicationRecord
   before_destroy :prevent_deleting_with_feedback, prepend: true, unless: :destroyed_by_association
 
   def rejected? = rejected_at.present?
-  def reject! = update!(rejected_at: Time.current)
-  def restore! = update!(rejected_at: nil)
+  def reject! = job.exclusively { update!(rejected_at: Time.current) }
+  def restore! = job.exclusively { update!(rejected_at: nil) }
 
-  # Takes the round being advanced from, so clicking twice can't skip a round.
-  def advance_from(round_id)
-    with_lock do
+  # Takes the rounds shown on the button, so clicking twice, or a reorder in the
+  # meantime, can't send someone to an unexpected round.
+  def advance(from:, to:)
+    job.exclusively do
+      reload
       next_round = round.next_round
-      next false if rejected? || next_round.nil? || self.round_id != round_id.to_i
+      next false if rejected? || next_round.nil? || round_id != from.to_i || next_round.id != to.to_i
 
       update!(round: next_round)
     end

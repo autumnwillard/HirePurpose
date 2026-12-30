@@ -38,26 +38,27 @@ review = lambda do |candidate, user, ratings, note, status: nil, submit: true|
   evaluation.submit || raise(evaluation.errors.full_messages.to_sentence) if submit
 end
 
+advance = ->(candidate) { candidate.advance(from: candidate.round_id, to: candidate.round.next_round.id) }
 add = ->(name, **details) { job.candidates.create!(name: name, round: screen, **details) }
 
 alex = add.("Alex Rivera", email: "alex.rivera@example.com", phone: "555-0101", portfolio_url: "https://example.com/alex")
 alex.resume.attach(io: StringIO.new("Alex Rivera\nProduct Designer\n\nThis is a sample resume."), filename: "alex-rivera.txt", content_type: "text/plain")
 review.(alex, maya, [ 5, 5, 4 ], "Great portfolio and thoughtful answers.")
 review.(alex, sam, [ 4, 4, 4 ], "Solid all around.")
-alex.advance_from(screen.id)
+advance.(alex)
 review.(alex, sam, [ 5, 4, 5 ], "Even better in person.")
 review.(alex, priya, [ 5, 5, 5 ], "I'd hire Alex today.")
-alex.advance_from(panel.id)
+advance.(alex)
 
 blair = add.("Blair Chen", email: "blair.chen@example.com")
 review.(blair, maya, [ 4, 3, 4 ], "Strong craft. A little vague on tradeoffs.")
 review.(blair, sam, [ 3, 3, 4 ], "Could go either way.")
-blair.advance_from(screen.id)
+advance.(blair)
 review.(blair, priya, [ 4, 4, 3 ], "Good instincts.")
 
 casey = add.("Casey Morgan", email: "casey.morgan@example.com")
 review.(casey, maya, [ 3, 3, 3 ], "Good on paper, but something felt off.", status: :not_a_fit)
-casey.advance_from(screen.id)
+advance.(casey)
 
 drew = add.("Drew Patel", email: "drew.patel@example.com")
 review.(drew, maya, [ 4, 4, 5 ], "Easy to talk to and well prepared.")

@@ -20,7 +20,10 @@ class Evaluation < ApplicationRecord
 
   # scores: { metric_id => { value:, note: } }, answers: { question_id => note }
   def save_draft(status:, overall_note:, scores: {}, answers: {})
-    transaction do
+    candidate.job.exclusively do
+      # This copy may be older than one submitted from another tab.
+      raise ActiveRecord::ReadOnlyRecord, "Feedback was already submitted" if persisted? && Evaluation.submitted.exists?(id)
+
       update!(status: status.presence, overall_note: overall_note)
 
       job_metrics.each do |metric|
@@ -37,13 +40,19 @@ class Evaluation < ApplicationRecord
 
   # Returns false and lists what's missing in errors when it isn't ready.
   def submit
-    candidate.job.with_lock do
+    candidate.job.exclusively do
+      candidate.reload
       check_ready
       next false if errors.any?
 
       self.status ||= suggested_status.key
       update!(submitted_at: Time.current)
     end
+  end
+
+  # The candidate is still in this round, and this person still reviews it.
+  def open?
+    !candidate.rejected? && candidate.round_id == round_id && RoundReviewer.exists?(round_id: round_id, user_id: user_id)
   end
 
   # Unrounded, so ties in the ranking break on the real average.
@@ -68,6 +77,7 @@ class Evaluation < ApplicationRecord
 
     def check_ready
       errors.clear
+      errors.add(:base, "Feedback for this round is closed") unless open?
       rated_ids = scores.select(&:value).map(&:metric_id)
       answered_ids = question_notes.select { |answer| answer.note.present? }.map(&:question_id)
 

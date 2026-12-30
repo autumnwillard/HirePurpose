@@ -74,8 +74,9 @@ class JobTest < ActiveSupport::TestCase
     round(job, "Screen").move(-1)
     assert_equal %w[ Screen Final Panel ], job.rounds.reload.map(&:name)
 
-    create_candidate(job)
+    candidate = create_candidate(job)
     assert_not round(job, "Screen").destroy
+    draft_feedback(candidate, @manager, round: "Panel")
     assert round(job, "Panel").destroy
   end
 end

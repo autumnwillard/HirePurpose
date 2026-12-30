@@ -15,7 +15,7 @@
       <%= button_to "Restore", candidate_rejection_path(@candidate), method: :delete, class: "button button--primary" %>
     <% else %>
       <% if (next_round = @candidate.round.next_round) %>
-        <%= button_to "Advance to #{next_round.name}", candidate_advancement_path(@candidate), params: { round_id: @candidate.round_id }, class: "button #{"button--primary" unless can_give}" %>
+        <%= button_to "Advance to #{next_round.name}", candidate_advancement_path(@candidate), params: { round_id: @candidate.round_id, next_round_id: next_round.id }, class: "button #{"button--primary" unless can_give}" %>
       <% end %>
       <div data-controller="modal">
         <button type="button" class="button" data-action="modal#open">Reject</button>

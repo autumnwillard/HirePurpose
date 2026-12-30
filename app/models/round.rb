@@ -20,12 +20,12 @@ class Round < ApplicationRecord
   def shared? = round_shares.any?
 
   def removable?
-    candidates.none? && evaluations.none? && job.rounds.many?
+    candidates.none? && evaluations.submitted.none? && job.rounds.many?
   end
 
   # Swaps places with the round before (-1) or after (+1).
   def move(offset)
-    transaction do
+    job.exclusively do
       ordered = job.rounds.to_a
       from = ordered.index(self)
       to = from + offset
@@ -38,7 +38,8 @@ class Round < ApplicationRecord
 
   private
     def prevent_removing_used_round
-      return if removable?
+      # Leftover drafts are private, so they go quietly with the round.
+      return evaluations.draft.destroy_all if removable?
 
       errors.add(:base, "This round has candidates or feedback, or is the only one")
       throw :abort

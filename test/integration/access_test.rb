@@ -42,7 +42,7 @@ class AccessTest < ActionDispatch::IntegrationTest
   end
 
   test "panelists can't open feedback that isn't shared with them" do
-    @candidate.advance_from(@round.id)
+    @candidate.advance(from: @round.id, to: @round.next_round.id)
     sign_in_as @finalist
     get candidate_path(@candidate)
     assert_response :success
@@ -55,7 +55,7 @@ class AccessTest < ActionDispatch::IntegrationTest
   end
 
   test "no one can open someone else's draft" do
-    @candidate.advance_from(@round.id)
+    @candidate.advance(from: @round.id, to: @round.next_round.id)
     draft = draft_feedback(@candidate, @finalist)
     sign_in_as @manager
     assert_missing :get, evaluation_path(draft)

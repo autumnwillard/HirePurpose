@@ -25,9 +25,9 @@
     <ul class="list list--plain">
       <% pending.each do |invitation| %>
         <li class="row" data-controller="clipboard" data-clipboard-text-value="<%= join_url(invitation.generate_token_for(:acceptance)) %>">
-          <div class="row__main"><strong><%= invitation.email_address %></strong><div class="hint"><%= invitation.manager? ? "Hiring manager" : "Panelist" %></div></div>
+          <div class="row__main"><strong><%= invitation.email_address %></strong><div class="hint"><%= invitation.manager? ? "Hiring manager" : "Panelist" %><%= " · Expired. Invite them again to send a new link." if invitation.expired? %></div></div>
           <div class="actions">
-            <button type="button" class="button" data-action="clipboard#copy">Copy link</button>
+            <% unless invitation.expired? %><button type="button" class="button" data-action="clipboard#copy">Copy link</button><% end %>
             <%= button_to "Cancel", job_invitation_path(@job, invitation), method: :delete, class: "button", aria: { label: "Cancel invitation for #{invitation.email_address}" } %>
           </div>
         </li>

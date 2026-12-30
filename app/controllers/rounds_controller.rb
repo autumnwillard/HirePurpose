@@ -41,7 +41,7 @@ class RoundsController < ApplicationController
 
     # Looks people and rounds up through the job, so nothing outside it can be added.
     def save_round(notice)
-      saved = Round.transaction do
+      saved = @job.exclusively do
         @round.save && @round.update(
           reviewers: @job.users.where(id: round_params[:user_ids]),
           viewer_rounds: round_params[:sharing] == "shared" ? @job.rounds.reload.where(id: round_params[:viewer_round_ids]) : []

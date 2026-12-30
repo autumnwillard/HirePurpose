@@ -37,7 +37,7 @@ class CandidatesController < ApplicationController
   def destroy
     if params[:confirmation].to_s.strip.downcase != "delete"
       redirect_to @candidate, alert: "Type “delete” to confirm."
-    elsif @candidate.job.with_lock { @candidate.destroy }
+    elsif @candidate.job.exclusively { @candidate.destroy }
       redirect_to @job, notice: "#{@candidate.name} was deleted."
     else
       redirect_to @candidate, alert: @candidate.errors.full_messages.to_sentence
@@ -50,9 +50,9 @@ class CandidatesController < ApplicationController
       super
     end
 
-    # Leaves blank file fields out, so saving the form doesn't remove a file.
+    # Leaves out file fields with no new file, so saving doesn't remove one.
     def candidate_params
       params.expect(candidate: %i[ name email phone linkedin_url portfolio_url resume cover_letter ])
-        .reject { |key, value| key.in?(%w[ resume cover_letter ]) && value.blank? }
+        .reject { |key, value| key.in?(%w[ resume cover_letter ]) && !value.is_a?(ActionDispatch::Http::UploadedFile) }
     end
 end

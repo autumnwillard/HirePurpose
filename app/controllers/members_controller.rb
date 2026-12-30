@@ -15,7 +15,7 @@ class MembersController < ApplicationController
 
     if (user = @job.account.users.find_by(email_address: @invitation.email_address))
       add_colleague(user)
-    elsif @invitation.save
+    elsif replace_invitation
       InvitationsMailer.invite(@invitation).deliver_later
       redirect_to job_members_path(@job), notice: "Invitation sent to #{@invitation.email_address}."
     else
@@ -46,6 +46,14 @@ class MembersController < ApplicationController
 
     def invitation_params
       params.expect(invitation: [ :email_address, :role, round_ids: [] ])
+    end
+
+    # Inviting someone again starts a fresh 14 days and turns off the old link.
+    def replace_invitation
+      @invitation.transaction do
+        @job.invitations.pending.where(email_address: @invitation.email_address).destroy_all
+        @invitation.save || raise(ActiveRecord::Rollback)
+      end
     end
 
     def add_colleague(user)

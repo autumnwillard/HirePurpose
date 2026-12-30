@@ -58,6 +58,25 @@ class JoiningTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
   end
 
+  test "joining doesn't use up other invitations that have expired" do
+    old_job = create_job(manager: @manager)
+    old_job.invitations.create!(email_address: "nia@example.com", role: :manager, invited_by: @manager, created_at: 60.days.ago)
+    invitation = @job.invitations.create!(email_address: "nia@example.com", role: :panelist, invited_by: @manager)
+    patch join_path(invitation.generate_token_for(:acceptance)), params: { user: { name: "Nia New", password: "long enough" } }
+
+    assert_equal [ @job ], User.find_by!(email_address: "nia@example.com").jobs
+  end
+
+  test "inviting someone again replaces the old link" do
+    sign_in_as @manager
+    invite "nia@example.com"
+    old_path = join_path(Invitation.sole.generate_token_for(:acceptance))
+    invite "nia@example.com"
+    assert_equal 1, Invitation.count
+    get old_path
+    assert_redirected_to new_session_path
+  end
+
   test "someone in another company can't be pulled in" do
     sign_in_as @manager
     invite users(:outsider).email_address

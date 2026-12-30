@@ -43,9 +43,12 @@
   font: 700 0.875rem/1.4 var(--font-body);
   white-space: nowrap;
   pointer-events: none;
-  opacity: 0;
+  display: none;
   transform: translateX(-50%);
 }
 
 .face:hover::after,
-a:focus-visible > .face::after { opacity: 1; }
+a:focus-visible > .face::after { display: block; }
+
+/* Row faces sit at the right edge, so their names open to the left. */
+.faces .face::after { left: auto; right: 0; transform: none; }

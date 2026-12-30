@@ -29,7 +29,7 @@ class JobsController < ApplicationController
   end
 
   def update
-    if @job.with_lock { @job.update(job_params) }
+    if @job.exclusively { @job.update(job_params) }
       redirect_to @job, notice: "Job saved."
     else
       render :edit, status: :unprocessable_entity

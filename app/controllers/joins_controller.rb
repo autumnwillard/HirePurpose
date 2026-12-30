@@ -22,6 +22,6 @@ class JoinsController < ApplicationController
   private
     def set_invitation
       @invitation = Invitation.find_by_token_for(:acceptance, params[:token])
-      redirect_to new_session_path, alert: "That invitation has expired or was already used." unless @invitation
+      redirect_to new_session_path, alert: "That invitation has expired or was already used." if @invitation.nil? || @invitation.expired?
     end
 end

@@ -11,17 +11,24 @@ class CandidateTest < ActiveSupport::TestCase
   end
 
   test "advances one round at a time, even when clicked twice" do
-    assert @candidate.advance_from(@screen.id)
-    assert_not Candidate.find(@candidate.id).advance_from(@screen.id)
+    assert @candidate.advance(from: @screen.id, to: @panel.id)
+    assert_not Candidate.find(@candidate.id).advance(from: @screen.id, to: @panel.id)
     assert_equal @panel, @candidate.reload.round
-    assert_not @candidate.advance_from(@panel.id)
+    assert_not @candidate.advance(from: @panel.id, to: nil)
+  end
+
+  test "doesn't advance to a different round than the one shown" do
+    final = @job.rounds.create!(name: "Final", position: 3)
+    final.move(-1)
+    assert_not Candidate.find(@candidate.id).advance(from: @screen.id, to: @panel.id)
+    assert_equal @screen, @candidate.reload.round
   end
 
   test "rejected candidates can't advance until restored" do
     @candidate.reject!
-    assert_not @candidate.advance_from(@screen.id)
+    assert_not @candidate.advance(from: @screen.id, to: @panel.id)
     @candidate.restore!
-    assert @candidate.advance_from(@screen.id)
+    assert @candidate.advance(from: @screen.id, to: @panel.id)
   end
 
   test "waiting on includes drafts and leaves out submitted, rejected and other rounds" do
@@ -32,7 +39,7 @@ class CandidateTest < ActiveSupport::TestCase
     draft.submit
     assert_empty Candidate.waiting_on(@screener)
 
-    @candidate.advance_from(@screen.id)
+    @candidate.advance(from: @screen.id, to: @panel.id)
     assert_equal [ @candidate ], Candidate.waiting_on(@panelist)
     @candidate.reject!
     assert_empty Candidate.waiting_on(@panelist)

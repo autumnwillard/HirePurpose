@@ -2,19 +2,31 @@
 class FeedbacksController < ApplicationController
   include JobScoped
   before_action :set_candidate
-  before_action :require_open_feedback
-  before_action :set_evaluation
+  before_action :require_open_feedback, only: :edit
 
   def edit
+    set_evaluation
   end
 
+  # Checks and saves in one locked step, so nothing can be submitted, advanced
+  # or reassigned in between.
   def update
-    @evaluation.save_draft(status: feedback[:status], overall_note: feedback[:overall_note],
-      scores: feedback[:scores].to_h, answers: feedback[:answers].to_h)
+    submitted = @job.exclusively do
+      @candidate.reload
+      @access = nil
+      require_open_feedback
+      next if performed?
+
+      set_evaluation
+      @evaluation.save_draft(status: feedback[:status], overall_note: feedback[:overall_note],
+        scores: feedback[:scores].to_h, answers: feedback[:answers].to_h)
+      @evaluation.submit if params[:submit]
+    end
+    return if performed?
 
     if params[:submit].nil?
       redirect_to root_path, notice: "Draft saved. Only you can see it."
-    elsif @evaluation.submit
+    elsif submitted
       redirect_to @candidate, notice: "Feedback submitted."
     else
       render :edit, status: :unprocessable_entity
@@ -36,6 +48,11 @@ class FeedbacksController < ApplicationController
     end
 
     def feedback
-      @feedback ||= params.require(:feedback).permit(:status, :overall_note, scores: {}, answers: {})
+      @feedback ||= begin
+        metrics = @job.metrics.includes(:questions)
+        params.expect(feedback: [ :status, :overall_note,
+          scores: metrics.to_h { |metric| [ metric.id.to_s, [ :value, :note ] ] },
+          answers: metrics.flat_map(&:questions).map { |question| question.id.to_s } ])
+      end
     end
 end
