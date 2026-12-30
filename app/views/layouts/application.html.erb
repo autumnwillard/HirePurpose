@@ -4,6 +4,7 @@
     <title><%= content_for(:title) || "HirePurpose" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="HirePurpose">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -18,35 +19,23 @@
     <link rel="apple-touch-icon" href="/icon.png">
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <link rel="stylesheet" href="https://cdn.simplecss.org/simple.min.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&display=swap" rel="stylesheet">
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
-  <header>
-  <div id="logo"><%= link_to root_path do %>
-    <%= image_tag "HirePurposeLogo.svg", alt: "Logo for HirePurpose" %>
-    <% end %>
-    </div>
-  <nav>
-  <ul class="navbar-nav">
-   <li> <%= link_to "Home", root_path %> </li>
-        <% if authenticated? %>
-          <li class="nav-item">
-            <%= button_to "Log out", session_path, method: :delete, class:"logout-button" %>
-          </li>
-        <% else %>
-          <li class="nav-item">
-            <%= link_to "Login", new_session_path %>
-          </li>
-        <% end %>
-      </ul>
-</nav>
-</header>
+
   <body>
-    <%= yield %>
+    <header>
+      <%= link_to root_path do %>
+        <%= image_tag "HirePurposeLogo.svg", alt: "HirePurpose", width: 220 %>
+      <% end %>
+      <%= button_to "Sign out", session_path, method: :delete if authenticated? %>
+    </header>
+
+    <main>
+      <%= tag.div(flash[:alert], role: "alert") if flash[:alert] %>
+      <%= tag.div(flash[:notice], role: "status") if flash[:notice] %>
+
+      <%= yield %>
+    </main>
   </body>
-  <footer>© 2025 Autumn Willard. All rights reserved.</footer>
 </html>

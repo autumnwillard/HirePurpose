@@ -1,16 +1,19 @@
 # HirePurpose
 
-HirePurpose is a web app for helping in the hiring decision process. Instead of typical statuses that show where a candidate is at in the process (i.e. Phone Screen, Interview, etc.), HirePurpose aims to be **fun and honest** by letting you choose how you *feel* about hiring each candidate. We all know that hiring is highly subjective anyway, why not embrace it?
+Make it easy to give and review candidate feedback in a fun, simple, visually clear way.
 
-## Features
+- [SPEC.md](SPEC.md): what it does
+- [DESIGN.md](DESIGN.md): how it looks
+- [PLAN.md](PLAN.md): build order and working rules
+- [ROADMAP.md](ROADMAP.md): what comes after V1
 
-* Typical CRUD operations for candidates
-* Candidates sort from most to least likely to be hired (with undecided at the bottom)
-* Simple user authentication with a test account for reviewers
-* Support for resumes, cover letters, and notes for all candidates
+## Running it
 
----
+Needs the Ruby version in `.ruby-version`.
 
-This Rails app was crafted with care in an attempt to secure a junior position with the obelisk of remote-first companies: 37signals.
+```sh
+bin/setup   # install, prepare the database, start the server
+bin/ci      # style, security checks and tests
+```
 
-Here's to you, wonderful person reading this!
+In development, sign in as `dev@example.com` with the password `password`.
