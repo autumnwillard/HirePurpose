@@ -61,7 +61,9 @@ class HiringTest < ApplicationSystemTestCase
     click_on "Designer"
     find("[aria-label='Theo Two: Strong contender']").click
     within("dialog[open]") { assert_text "Clear and honest" and click_on "Close" }
+    # Both pages have this button, so wait for each page before pressing it.
     click_on "Cam Candidate"
+    assert_selector "h1", text: "Cam Candidate"
     click_on "Move to Final: Cam Candidate"
     within("dialog[open]") { assert_text "Move Cam Candidate to Final?" and click_on "Cancel" }
     assert_no_selector "dialog[open]"
@@ -69,15 +71,18 @@ class HiringTest < ApplicationSystemTestCase
 
     # The job page asks too, and comes back to the board.
     click_on "Designer"
+    assert_selector "h1", text: "Designer"
     click_on "Move to Final: Cam Candidate"
     click_on "Yes, move"
     assert_text "Cam Candidate moved to Final."
     click_on "Cam Candidate"
+    assert_selector "h1", text: "Cam Candidate"
     click_on "Reject"
     click_on "Yes, reject"
     assert_text "Cam Candidate was moved to Rejected."
     click_on "Rejected (1)"
     click_on "Cam Candidate"
+    assert_selector "h1", text: "Cam Candidate"
     click_on "Restore"
     assert_text "Cam Candidate is back in Final."
   end
