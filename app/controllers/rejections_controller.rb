@@ -9,6 +9,6 @@ class RejectionsController < ApplicationController
 
   def destroy
     @candidate.restore!
-    redirect_to @candidate, notice: "#{@candidate.name} is back in #{@candidate.round.name}."
+    redirect_to page_they_came_from, notice: "#{@candidate.name} is back in #{@candidate.round.name}."
   end
 end

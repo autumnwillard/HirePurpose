@@ -1,9 +1,8 @@
 <% content_for :title, @candidate.name %>
-<p class="crumb"><%= link_to "Home", root_path %> › <%= link_to @job.title, @job %></p>
 <div class="heading">
   <div>
     <h1><%= @candidate.name %></h1>
-    <p class="hint"><%= @candidate.rejected? ? "Rejected in #{@candidate.round.name}" : @candidate.round.name %></p>
+    <p class="hint"><%= link_to @job.title, @job %>, <%= @candidate.rejected? ? "rejected in #{@candidate.round.name}" : @candidate.round.name %></p>
   </div>
   <% can_give = access.can_give_feedback?(@candidate) %>
   <%= link_to "Give feedback", edit_candidate_feedback_path(@candidate), class: "button button--primary" if can_give %>
@@ -15,7 +14,7 @@
       <%= button_to "Restore", candidate_rejection_path(@candidate), method: :delete, class: "button button--primary" %>
     <% else %>
       <% if (next_round = @candidate.round.next_round) %>
-        <%= button_to "Advance to #{next_round.name}", candidate_advancement_path(@candidate), params: { round_id: @candidate.round_id, next_round_id: next_round.id }, class: "button #{"button--primary" unless can_give}" %>
+        <%= button_to "Move to #{next_round.name}", candidate_advancement_path(@candidate), params: { round_id: @candidate.round_id, next_round_id: next_round.id }, class: "button #{"button--primary" unless can_give}" %>
       <% end %>
       <div data-controller="modal">
         <button type="button" class="button" data-action="modal#open">Reject</button>
@@ -77,9 +76,11 @@
   </p>
 <% end %>
 <% @feedback.each do |round, evaluations| %>
-  <h3><%= round.name %></h3>
-  <% evaluations.each do |evaluation| %>
-    <article class="card section"><%= render "evaluations/evaluation", evaluation: evaluation %></article>
-  <% end %>
+  <section class="lane lane--feedback <%= round_tint(round) %>">
+    <h3 class="lane__name"><%= round.name %></h3>
+    <% evaluations.each do |evaluation| %>
+      <article class="tile"><%= render "evaluations/evaluation", evaluation: evaluation %></article>
+    <% end %>
+  </section>
 <% end %>
 <% if @feedback.empty? %><p class="hint">There's no feedback for you to see yet.</p><% end %>

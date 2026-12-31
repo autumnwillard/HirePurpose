@@ -41,10 +41,10 @@ A job has an ordered list of rounds (e.g. Screen → Panel → Final), each with
    - Interview questions appear under their metric, each with a space for the reviewer's thoughts on the candidate's answer. Questions aren't scored separately; the answers inform the metric's 1–5 rating, which carries the weight.
    - A required question needs a note before feedback can be submitted. Drafts can leave it blank.
 4. **Review**: the job page ranks candidates (see Ranking). Click a reviewer's face to see their scores and notes.
-5. **Advance**: the hiring manager moves a candidate to the next round.
-6. **Reject**: the hiring manager moves a candidate to Rejected, hiding them from the list. Rejected candidates are viewable from a filter on the job page and can be restored.
+5. **Advance**: the hiring manager moves a candidate to the next round, from the job page or the candidate page. There's no moving back.
+6. **Reject**: the hiring manager moves a candidate to Rejected, hiding them from the list. Rejected candidates are listed under the active ones on the job page, with a page of their own, and can be restored.
 7. **Delete**: for candidates added by mistake. The hiring manager must type "delete" to confirm. Only allowed before any feedback is submitted; after that, reject instead.
-8. **Home**: each user sees the candidates still waiting on their feedback, drafts included, across all their jobs.
+8. **Home**: each user sees the candidates still waiting on their feedback, drafts included, across all their jobs. Each job shows how many active candidates are in each round, counting only the ones that person can see.
 
 ## Status
 
@@ -64,11 +64,11 @@ Status values run 1–5, the same scale as metric scores.
 
 ## Ranking
 
-The job page groups candidates by round. Within each round, candidates are sorted by the average status value across submitted feedback, ties broken by weighted average metric score. Candidates with no feedback sit at the bottom. Drafts don't count.
+The job page groups candidates by round. Hiring managers also see empty rounds; panelists don't, since a round may only be empty to them. Within each round, candidates are sorted by the average status value across submitted feedback, ties broken by weighted average metric score. Candidates with no feedback sit at the bottom. Drafts don't count.
 
 Ranking uses only the feedback the viewer can see, so the order never hints at private scores. Two people may see the same candidates in a different order.
 
-Each row shows one face per reviewer per round, earlier rounds included (as sharing allows); pending reviewers in the current round show a blank face. Panelists see other people's pending faces only when they can see that round's feedback.
+Each candidate shows one face per reviewer per round, earlier rounds included (as sharing allows); pending reviewers in the current round show a blank face. Panelists see other people's pending faces only when they can see that round's feedback.
 
 ## Data model
 

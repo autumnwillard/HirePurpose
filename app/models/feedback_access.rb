@@ -41,6 +41,16 @@ class FeedbackAccess
     evaluation.submitted? && can_see_round?(evaluation.round_id, candidate)
   end
 
+  # Active candidates by round, best first. Managers get empty rounds too. For
+  # anyone else an empty round would be misleading, because it may only be empty
+  # to them.
+  def board
+    active = candidates.reject(&:rejected?).group_by(&:round_id)
+    @rounds.values.sort_by(&:position)
+      .select { |round| manager? || active.key?(round.id) }
+      .map { |round| [ round, ranked(active.fetch(round.id, [])) ] }
+  end
+
   # Best first. Uses only feedback the viewer can see, so the order never hints
   # at private scores.
   def ranked(candidates)

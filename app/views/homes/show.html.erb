@@ -1,33 +1,39 @@
 <% content_for :title, "Home" %>
 
-<h1>Waiting on you</h1>
-<% if @waiting.any? %>
-  <ul class="list">
-    <% @waiting.each do |candidate| %>
-      <li class="card row">
-        <div class="row__main">
-          <strong><%= link_to candidate.name, candidate %></strong>
-          <div class="hint"><%= candidate.job.title %> · <%= candidate.round.name %></div>
-        </div>
-        <% draft = @draft_candidate_ids.include?([ candidate.id, candidate.round_id ]) %>
-        <%= link_to draft ? "Finish draft" : "Give feedback", edit_candidate_feedback_path(candidate), class: "button button--primary", aria: { label: "#{draft ? "Finish draft" : "Give feedback"} for #{candidate.name}" } %>
-      </li>
-    <% end %>
-  </ul>
-<% else %>
-  <p class="card">Nothing is waiting on you.</p>
-<% end %>
+<section class="block">
+  <% if @waiting.any? %>
+    <div class="heading"><h1>Your turn!</h1></div>
+    <ul class="grid grid--cards">
+      <% @waiting.each.with_index do |candidate, index| %>
+        <% action = @draft_candidate_ids.include?([ candidate.id, candidate.round_id ]) ? "Finish draft" : "Give feedback" %>
+        <li class="card turn <%= tint(index) %>">
+          <h2><%= link_to candidate.name, candidate %></h2>
+          <p><%= candidate.job.title %>, <%= candidate.round.name %></p>
+          <%= link_to action, edit_candidate_feedback_path(candidate), class: "button", aria: { label: "#{action} for #{candidate.name}" } %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <div class="heading"><h1>All caught up!</h1></div>
+    <p>Nothing is waiting on you.</p>
+  <% end %>
+</section>
 
-<div class="heading">
-  <h2>Your jobs</h2>
-  <%= link_to "New job", new_job_path, class: "button" %>
-</div>
-<% if @jobs.any? %>
-  <ul class="list">
-    <% @jobs.each do |job| %>
-      <li class="card row"><strong><%= link_to job.title, job %></strong></li>
+<section class="block">
+  <div class="heading"><h2>Your jobs</h2></div>
+  <div class="grid grid--cards">
+    <% @boards.each do |job, board| %>
+      <div class="card job">
+        <h3><%= link_to job.title, job %></h3>
+        <% if board.any? %>
+          <ul class="path">
+            <% board.each do |round, candidates| %><li class="<%= round_tint(round) %>"><b><%= candidates.size %></b> <%= round.name %></li><% end %>
+          </ul>
+        <% else %>
+          <p class="hint">No candidates have reached your round yet.</p>
+        <% end %>
+      </div>
     <% end %>
-  </ul>
-<% else %>
-  <p class="card">Create a job to start adding candidates.</p>
-<% end %>
+    <%= link_to "New job", new_job_path, class: "new-card" %>
+  </div>
+</section>

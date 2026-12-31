@@ -4,32 +4,42 @@ How HirePurpose looks and feels. What it does is in [SPEC.md](SPEC.md).
 
 ## Feel
 
-Friendly, honest, a little playful. Hiring is serious, but giving feedback shouldn't feel like filing a form. The faces bring the personality; everything around them stays calm and simple so they stand out.
+A chunky board game with sticker faces. Hiring is serious, but giving feedback shouldn't feel like filing a form. Color and thick shapes make it fun; plain white space and an even grid keep it easy to read.
 
 - One clear action per screen.
 - Plain words over jargon ("Hell no", not "Not recommended").
-- Faces look like stickers; the rest of the UI is clean and rounded.
+- Everything you can press looks thick enough to press.
 
 ## Color
 
-Follows the system light/dark setting.
+White background on every page, whatever the system setting. There's no dark mode for now.
 
 ### Brand
 
-| Token     | Dark      | Light     | Use                          |
-|-----------|-----------|-----------|------------------------------|
-| `bg`      | `#040316` | `#EEEEF7` | Page background              |
-| `surface` | `#11182B` | `#FBFBFE` | Cards, panels                |
-| `text`    | `#EAE9FC` | `#040316` | Body text                    |
-| `muted`   | `#9AA0AE` | `#5F6270` | Secondary text, control borders |
-| `border`  | `#2A3148` | `#C1C1D1` | Dividers, card edges         |
-| `accent`  | `#27CBCE` | `#0B7275` | Links, primary buttons, logo |
+| Token     | Value     | Use                                  |
+|-----------|-----------|--------------------------------------|
+| `bg`, `surface` | `#FFFFFF` | Page, cards, tiles             |
+| `text`    | `#1A1A2E` | Text, input borders, chosen rating   |
+| `muted`   | `#565669` | Secondary text, on white only        |
+| `lip`     | `#D3DAE8` | Bottom lip on white cards and buttons |
+| `accent`  | `#0B7275` | Links, logo                          |
+| `primary` | `#FF8FB8` | The main button on a page            |
+| `soft`    | `#DDF3F1` | Repeated buttons, success messages   |
 
-Teal is outside the status scale on purpose, so a button never looks like a feeling.
+### Card colors
+
+| Tint | Fill      | Lip       |
+|------|-----------|-----------|
+| 1    | `#FF9EC4` | `#DD6C9A` |
+| 2    | `#8FD0FF` | `#5AA6DC` |
+| 3    | `#FFDE6B` | `#DFB12F` |
+| 4    | `#CDB8FF` | `#A189DE` |
+
+Rounds take these in order and keep their color on every page. Metrics and Home cards take turns. They never mean good or bad, and text on them is always `text`.
 
 ### Status
 
-Reserved for faces. Nothing else in the UI uses these colors.
+Reserved for faces. Nothing else in the UI uses these exact colors.
 
 | Status           | Fill      |
 |------------------|-----------|
@@ -45,27 +55,33 @@ Destructive actions (reject, delete) use a neutral button; the confirmation step
 
 ## Type
 
-- **Baloo 2**: page headings. Rounded and bold, matches the faces.
-- **Nunito**: everything else. Rounded and friendly, but easy to read at small sizes.
+- **Lilita One**: headings, names and big numbers. Thick and rounded, like the faces.
+- **Nunito**: everything else, bold by default.
 
-Both from Google Fonts, served from the app itself. The logo stays as its current hand-lettered SVG.
+Both from Google Fonts, served from the app itself. The logo stays as its hand-lettered SVG, with the red tie.
 
-## Shape
+## Shape and layout
 
-Corners are 14px on cards, buttons and inputs.
+- Cards and lanes have 32px corners, tiles 24px, buttons 18px. Each has a darker lip along the bottom instead of an outline. Pressing a button moves it down.
+- The logo is at the top left of every page. Nothing sits above it.
+- One 1120px column with 24px gaps (16px on phones). Everything lines up to it.
+- Rows are three across, or two or one when that fills the row. Cards in a row are the same height.
+- **Job page**: a lane per round, a tile per candidate. A candidate who moves hops into the next lane.
+- **Feedback**: metrics on the left. On the right, picking a face peels it off the row and sticks it in the big slot.
+- Motion stops when the system asks for less of it.
 
 ## Faces
 
 Sticker style with classic expressions.
 
-- **Sticker**: white die-cut border (`#FFFFFF` light, `#F8F7FC` dark), a soft offset shadow, and a `#1A1A2E` outline around the colored face. The outline stays dark in dark mode so it shows against the sticker border.
+- **Sticker**: white die-cut border (`#FFFFFF`), a soft offset shadow, and a `#1A1A2E` outline around the colored face.
 - **Classic expressions**: dot eyes and simple line mouths. Same shape and stroke weight on every face; only the expression and fill change.
 - Expressions read on their own without color: someone who can't tell red from green still knows Hell no from Hire this person.
 - Features (eyes, brows, mouth) are always `#1A1A2E`. Every status fill must keep 3:1 against them.
 - **Hire this person** wears a small tilted gold crown, with the same `#1A1A2E` outline.
 - **Pending** is a faded gray face with no expression. It isn't a status.
 - Status name shows on hover.
-- Sizes: small in list rows, large in the feedback form status picker.
+- Sizes: small on tiles, medium in the row you pick from, and extra large once picked.
 
 ## Accessibility
 

@@ -44,6 +44,12 @@ class HiringTest < ApplicationSystemTestCase
     rate "Skills", 5
     rate "Experience", 2
     assert_text "Use the suggestion: Strong contender"
+
+    # Picking a face sticks it in the slot; going back to the suggestion clears it.
+    find("input[type=radio][value='on_the_fence']", visible: :all).click
+    assert_selector ".slot .face--on_the_fence"
+    choose "Use the suggestion", exact: false, allow_label_click: true
+    assert_text "Stick a face here"
     click_on "Submit feedback"
     assert_text "Add a note for “Tell me about a project”"
     fill_in "Tell me about a project (required)", with: "Clear and honest"
@@ -56,7 +62,7 @@ class HiringTest < ApplicationSystemTestCase
     find("[aria-label='Theo Two: Strong contender']").click
     within("dialog[open]") { assert_text "Clear and honest" and click_on "Close" }
     click_on "Cam Candidate"
-    click_on "Advance to Final"
+    click_on "Move to Final"
     assert_text "Cam Candidate moved to Final."
     click_on "Reject"
     click_on "Yes, reject"
@@ -73,7 +79,7 @@ class HiringTest < ApplicationSystemTestCase
       fill_in "Email", with: user.email_address
       fill_in "Password", with: "password"
       click_on "Sign in"
-      assert_text "Waiting on you"
+      assert_text "Your jobs"
     end
 
     def metric_rows = all(".metric-row")

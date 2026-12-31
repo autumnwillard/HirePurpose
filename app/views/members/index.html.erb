@@ -1,65 +1,69 @@
 <%= render "jobs/header", job: @job %>
 
-<section class="card section">
-  <h2>On this job</h2>
-  <ul class="list list--plain">
-    <% @job.job_members.includes(:user).sort_by { |member| member.user.name.downcase }.each do |member| %>
-      <li class="row">
-        <div class="row__main"><strong><%= member.user.name %></strong><div class="hint"><%= member.manager? ? "Hiring manager" : "Panelist" %></div></div>
-        <% if member.last_manager? %>
-          <span class="hint">A job needs a hiring manager</span>
-        <% else %>
-          <div class="actions">
-            <%= button_to member.manager? ? "Make panelist" : "Make hiring manager", job_member_path(@job, member), method: :patch, params: { member: { role: member.manager? ? "panelist" : "manager" } }, class: "button", aria: { label: "#{member.manager? ? "Make panelist" : "Make hiring manager"}: #{member.user.name}" } %>
-            <%= button_to "Remove", job_member_path(@job, member), method: :delete, class: "button", aria: { label: "Remove #{member.user.name}" } %>
-          </div>
+<div class="split">
+  <div>
+    <section class="card section">
+      <h2>On this job</h2>
+      <ul class="list list--plain">
+        <% @job.job_members.includes(:user).sort_by { |member| member.user.name.downcase }.each do |member| %>
+          <li class="row">
+            <div class="row__main"><strong><%= member.user.name %></strong><div class="hint"><%= member.manager? ? "Hiring manager" : "Panelist" %></div></div>
+            <% if member.last_manager? %>
+              <span class="hint">A job needs a hiring manager</span>
+            <% else %>
+              <div class="actions">
+                <%= button_to member.manager? ? "Make panelist" : "Make hiring manager", job_member_path(@job, member), method: :patch, params: { member: { role: member.manager? ? "panelist" : "manager" } }, class: "button", aria: { label: "#{member.manager? ? "Make panelist" : "Make hiring manager"}: #{member.user.name}" } %>
+                <%= button_to "Remove", job_member_path(@job, member), method: :delete, class: "button", aria: { label: "Remove #{member.user.name}" } %>
+              </div>
+            <% end %>
+          </li>
         <% end %>
-      </li>
+      </ul>
+    </section>
+
+    <% if (pending = @job.invitations.pending.order(:email_address).select(&:persisted?)).any? %>
+      <section class="card section">
+        <h2>Invited</h2>
+        <ul class="list list--plain">
+          <% pending.each do |invitation| %>
+            <li class="row" data-controller="clipboard" data-clipboard-text-value="<%= join_url(invitation.generate_token_for(:acceptance)) %>">
+              <div class="row__main"><strong><%= invitation.email_address %></strong><div class="hint"><%= invitation.manager? ? "Hiring manager" : "Panelist" %><%= " · Expired. Invite them again to send a new link." if invitation.expired? %></div></div>
+              <div class="actions">
+                <% unless invitation.expired? %><button type="button" class="button" data-action="clipboard#copy">Copy link</button><% end %>
+                <%= button_to "Cancel", job_invitation_path(@job, invitation), method: :delete, class: "button", aria: { label: "Cancel invitation for #{invitation.email_address}" } %>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+      </section>
     <% end %>
-  </ul>
-</section>
+  </div>
 
-<% if (pending = @job.invitations.pending.order(:email_address).select(&:persisted?)).any? %>
   <section class="card section">
-    <h2>Invited</h2>
-    <ul class="list list--plain">
-      <% pending.each do |invitation| %>
-        <li class="row" data-controller="clipboard" data-clipboard-text-value="<%= join_url(invitation.generate_token_for(:acceptance)) %>">
-          <div class="row__main"><strong><%= invitation.email_address %></strong><div class="hint"><%= invitation.manager? ? "Hiring manager" : "Panelist" %><%= " · Expired. Invite them again to send a new link." if invitation.expired? %></div></div>
-          <div class="actions">
-            <% unless invitation.expired? %><button type="button" class="button" data-action="clipboard#copy">Copy link</button><% end %>
-            <%= button_to "Cancel", job_invitation_path(@job, invitation), method: :delete, class: "button", aria: { label: "Cancel invitation for #{invitation.email_address}" } %>
-          </div>
-        </li>
-      <% end %>
-    </ul>
+    <h2>Add someone</h2>
+    <p class="hint">People already in <%= @job.account.name %> are added right away. Anyone else gets an email invitation.</p>
+    <%= render "shared/errors", record: @invitation %>
+    <%= form_with model: @invitation, url: job_members_path(@job), method: :post do |form| %>
+      <div class="field">
+        <%= form.label :email_address, "Email", class: "label" %>
+        <%= form.email_field :email_address, required: true, autocomplete: "off", list: "colleagues", class: "input" %>
+        <datalist id="colleagues">
+          <% @job.account.users.where.not(id: @job.users).order(:name).each do |user| %><option value="<%= user.email_address %>"><%= user.name %></option><% end %>
+        </datalist>
+      </div>
+      <fieldset class="field">
+        <legend class="label">Role</legend>
+        <label class="check"><%= form.radio_button :role, "panelist" %> Panelist: gives feedback in their rounds</label>
+        <label class="check"><%= form.radio_button :role, "manager" %> Hiring manager: runs the job and sees all feedback</label>
+      </fieldset>
+      <fieldset class="field">
+        <legend class="label">Reviews in</legend>
+        <%= hidden_field_tag "invitation[round_ids][]", "", id: nil %>
+        <% @job.rounds.each do |round| %>
+          <label class="check"><%= check_box_tag "invitation[round_ids][]", round.id, @invitation.round_ids.include?(round.id), id: nil %> <%= round.name %></label>
+        <% end %>
+      </fieldset>
+      <%= form.submit "Add", class: "button button--primary" %>
+    <% end %>
   </section>
-<% end %>
-
-<section class="card section">
-  <h2>Add someone</h2>
-  <p class="hint">People already in <%= @job.account.name %> are added right away. Anyone else gets an email invitation.</p>
-  <%= render "shared/errors", record: @invitation %>
-  <%= form_with model: @invitation, url: job_members_path(@job), method: :post do |form| %>
-    <div class="field">
-      <%= form.label :email_address, "Email", class: "label" %>
-      <%= form.email_field :email_address, required: true, autocomplete: "off", list: "colleagues", class: "input" %>
-      <datalist id="colleagues">
-        <% @job.account.users.where.not(id: @job.users).order(:name).each do |user| %><option value="<%= user.email_address %>"><%= user.name %></option><% end %>
-      </datalist>
-    </div>
-    <fieldset class="field">
-      <legend class="label">Role</legend>
-      <label class="check"><%= form.radio_button :role, "panelist" %> Panelist: gives feedback in their rounds</label>
-      <label class="check"><%= form.radio_button :role, "manager" %> Hiring manager: runs the job and sees all feedback</label>
-    </fieldset>
-    <fieldset class="field">
-      <legend class="label">Reviews in</legend>
-      <%= hidden_field_tag "invitation[round_ids][]", "", id: nil %>
-      <% @job.rounds.each do |round| %>
-        <label class="check"><%= check_box_tag "invitation[round_ids][]", round.id, @invitation.round_ids.include?(round.id), id: nil %> <%= round.name %></label>
-      <% end %>
-    </fieldset>
-    <%= form.submit "Add", class: "button button--primary" %>
-  <% end %>
-</section>
+</div>

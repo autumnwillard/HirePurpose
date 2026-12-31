@@ -22,6 +22,9 @@ module JobScoped
       raise ActiveRecord::RecordNotFound unless access.can_see_candidate?(@candidate)
     end
 
+    # Buttons on the job page bring you back to it.
+    def page_they_came_from = params[:from] == "job" ? @job : @candidate
+
     def require_manager
       raise ActiveRecord::RecordNotFound unless access.manager?
     end

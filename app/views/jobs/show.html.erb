@@ -1,37 +1,62 @@
-<%= render "jobs/header", job: @job %>
+<%= render layout: "jobs/header", locals: { job: @job } do %>
+  <%= link_to "Add candidate", new_job_candidate_path(@job), class: "button button--primary" if access.manager? %>
+<% end %>
+
 <% if @job.description.present? %>
-  <details class="card description">
+  <details class="description">
     <summary>Job description</summary>
     <%= simple_format @job.description %>
   </details>
 <% end %>
 
-<div class="heading">
-  <nav class="filter" aria-label="Show">
-    <%= link_to "Active", job_path(@job), aria: { current: ("page" unless @showing_rejected) } %>
-    <%= link_to "Rejected (#{@rejected.size})", job_path(@job, show: "rejected"), aria: { current: ("page" if @showing_rejected) } %>
-  </nav>
-  <%= link_to "Add candidate", new_job_candidate_path(@job), class: "button button--primary" if access.manager? %>
+<% if @showing_rejected %>
+  <div class="heading">
+    <h2>Rejected</h2>
+    <nav class="filter" aria-label="Show"><%= link_to "Back to active candidates", job_path(@job) %></nav>
+  </div>
+<% end %>
+
+<div class="grid">
+  <% @groups.each do |round, candidates| %>
+    <section class="group lane <%= round_tint(round) %>">
+      <h2 class="lane__name"><%= round.name %> <span class="count"><%= candidates.size %><span class="visually-hidden"> <%= "candidate".pluralize(candidates.size) %></span></span></h2>
+      <% if candidates.any? %>
+        <ul class="tiles">
+          <% candidates.each do |candidate| %>
+            <li class="tile <%= "tile--moved" if flash[:moved_id] == candidate.id %>">
+              <h3 class="row__main"><%= link_to candidate.name, candidate %></h3>
+              <div class="faces"><%= render partial: "evaluations/face", collection: access.faces_for(candidate) %></div>
+              <% if access.manager? %>
+                <% if candidate.rejected? %>
+                  <%= button_to "Restore", candidate_rejection_path(candidate), method: :delete, params: { from: "job" }, class: "button button--soft", aria: { label: "Restore #{candidate.name}" } %>
+                <% elsif (next_round = @next_rounds[round]) %>
+                  <%= button_to "Move to #{next_round.name}", candidate_advancement_path(candidate), params: { round_id: round.id, next_round_id: next_round.id, from: "job" }, class: "button button--soft", aria: { label: "Move to #{next_round.name}: #{candidate.name}" } %>
+                <% end %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="lane__empty">Nobody here yet.</p>
+      <% end %>
+    </section>
+  <% end %>
 </div>
 
-<% @groups.each do |round, candidates| %>
-  <section class="group">
-    <h2><%= round.name %></h2>
-    <ul class="list">
-      <% candidates.each do |candidate| %>
-        <li class="card row">
-          <strong class="row__main"><%= link_to candidate.name, candidate %></strong>
-          <div class="faces"><%= render partial: "evaluations/face", collection: access.faces_for(candidate) %></div>
+<% if @groups.empty? %>
+  <p class="card"><%= @showing_rejected ? "No one has been rejected." : "No candidates have reached your round yet." %></p>
+<% end %>
+
+<% unless @showing_rejected %>
+  <section class="card rejected">
+    <nav class="filter" aria-label="Show"><%= link_to "Rejected (#{@rejected.size})", job_path(@job, show: "rejected") %></nav>
+    <ul>
+      <% @rejected.each do |candidate| %>
+        <li>
+          <%= link_to candidate.name, candidate %>
+          <%= button_to "Restore", candidate_rejection_path(candidate), method: :delete, params: { from: "job" }, class: "button button--soft", aria: { label: "Restore #{candidate.name}" } if access.manager? %>
         </li>
       <% end %>
     </ul>
   </section>
-<% end %>
-
-<% if @groups.empty? %>
-  <p class="card">
-    <% if @showing_rejected %>No one has been rejected.
-    <% elsif access.manager? %>No candidates yet.
-    <% else %>No candidates have reached your round yet.<% end %>
-  </p>
 <% end %>

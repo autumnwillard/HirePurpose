@@ -1,18 +1,20 @@
 <%= render "jobs/header", job: @job %>
 <p class="hint">Candidates move through rounds in order. Reviewers see a candidate once they reach their round. Hiring managers always see all submitted feedback.</p>
 
-<% @job.rounds.each do |round| %>
-  <section class="card section" id="<%= dom_id(round) %>">
-    <%= render "form", round: round %>
-    <div class="actions">
-      <%= button_to "Move up", move_job_round_path(@job, round, direction: "up"), method: :patch, class: "button", disabled: round == @job.rounds.first, aria: { label: "Move #{round.name} up" } %>
-      <%= button_to "Move down", move_job_round_path(@job, round, direction: "down"), method: :patch, class: "button", disabled: round == @job.rounds.last, aria: { label: "Move #{round.name} down" } %>
-      <%= button_to "Remove", job_round_path(@job, round), method: :delete, class: "button", aria: { label: "Remove #{round.name}" } if round.removable? %>
-    </div>
-  </section>
-<% end %>
+<div class="grid">
+  <% @job.rounds.each do |round| %>
+    <section class="card <%= round_tint(round) %>" id="<%= dom_id(round) %>">
+      <%= render "form", round: round %>
+      <div class="actions">
+        <%= button_to "Move earlier", move_job_round_path(@job, round, direction: "up"), method: :patch, class: "button", disabled: round == @job.rounds.first, aria: { label: "Move earlier: #{round.name}" } %>
+        <%= button_to "Move later", move_job_round_path(@job, round, direction: "down"), method: :patch, class: "button", disabled: round == @job.rounds.last, aria: { label: "Move later: #{round.name}" } %>
+        <%= button_to "Remove", job_round_path(@job, round), method: :delete, class: "button", aria: { label: "Remove #{round.name}" } if round.removable? %>
+      </div>
+    </section>
+  <% end %>
 
-<section class="card section">
-  <h2>Add a round</h2>
-  <%= render "form", round: @new_round %>
-</section>
+  <section class="card card--new">
+    <h2>Add a round</h2>
+    <%= render "form", round: @new_round %>
+  </section>
+</div>

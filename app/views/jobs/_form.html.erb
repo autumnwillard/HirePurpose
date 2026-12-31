@@ -1,56 +1,60 @@
 <%= form_with model: job do |form| %>
   <%= render "shared/errors", record: job %>
 
-  <section class="card section">
-    <div class="field">
-      <%= form.label :title, class: "label" %>
-      <%= form.text_field :title, required: true, class: "input" %>
-    </div>
-    <div class="field">
-      <%= form.label :description, "Description (optional)", class: "label" %>
-      <%= form.text_area :description, rows: 5, class: "input" %>
-    </div>
-  </section>
-
-  <section class="card section">
-    <h2>Metrics</h2>
-    <% if job.metrics_locked? %>
-      <p class="hint">Metrics and questions are locked because feedback has been submitted.</p>
-      <ul>
-        <% job.metrics.each do |metric| %>
-          <li><strong><%= metric.name %></strong> <%= metric.weight %>%
-            <% if metric.questions.any? %><ul><% metric.questions.each do |question| %><li><%= question.text %><%= " (required)" if question.required %></li><% end %></ul><% end %>
-          </li>
-        <% end %>
-      </ul>
-    <% else %>
-      <p class="hint">Reviewers rate each one from 1 to 5. Weights must total 100%. These lock once the first feedback is submitted.</p>
-      <div data-controller="metrics">
-        <div data-metrics-target="list">
-          <%= form.fields_for :metrics do |metric_form| %><%= render "jobs/metric_fields", form: metric_form %><% end %>
+  <div class="split">
+    <div>
+      <section class="card section">
+        <div class="field">
+          <%= form.label :title, class: "label" %>
+          <%= form.text_field :title, required: true, class: "input" %>
         </div>
-        <template data-metrics-target="template">
-          <%= form.fields_for :metrics, Metric.new, child_index: "888888" do |metric_form| %><%= render "jobs/metric_fields", form: metric_form %><% end %>
-        </template>
-        <div class="heading">
-          <button type="button" class="button" data-action="metrics#add">Add metric</button>
-          <output data-metrics-target="total" aria-live="polite"></output>
+        <div class="field">
+          <%= form.label :description, "Description (optional)", class: "label" %>
+          <%= form.text_area :description, rows: 5, class: "input" %>
         </div>
-      </div>
-    <% end %>
-  </section>
+      </section>
 
-  <% if job.new_record? %>
-    <section class="card section" data-controller="rows">
-      <h2>Rounds</h2>
-      <p class="hint">Candidates move through these in order. You can choose who reviews in each one later.</p>
-      <div data-rows-target="list">
-        <% job.rounds.each do |round| %><%= render "jobs/round_name", name: round.name %><% end %>
-      </div>
-      <template data-rows-target="template"><%= render "jobs/round_name", name: "" %></template>
-      <button type="button" class="button" data-action="rows#add">Add round</button>
+      <% if job.new_record? %>
+        <section class="card section" data-controller="rows">
+          <h2>Rounds</h2>
+          <p class="hint">Candidates move through these in order. You can choose who reviews in each one later.</p>
+          <div data-rows-target="list">
+            <% job.rounds.each do |round| %><%= render "jobs/round_name", name: round.name %><% end %>
+          </div>
+          <template data-rows-target="template"><%= render "jobs/round_name", name: "" %></template>
+          <button type="button" class="button" data-action="rows#add">Add round</button>
+        </section>
+      <% end %>
+    </div>
+
+    <section class="card section">
+      <h2>Metrics</h2>
+      <% if job.metrics_locked? %>
+        <p class="hint">Metrics and questions are locked because feedback has been submitted.</p>
+        <ul>
+          <% job.metrics.each do |metric| %>
+            <li><strong><%= metric.name %></strong> <%= metric.weight %>%
+              <% if metric.questions.any? %><ul><% metric.questions.each do |question| %><li><%= question.text %><%= " (required)" if question.required %></li><% end %></ul><% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="hint">Reviewers rate each one from 1 to 5. Weights must total 100%. These lock once the first feedback is submitted.</p>
+        <div data-controller="metrics">
+          <div data-metrics-target="list">
+            <%= form.fields_for :metrics do |metric_form| %><%= render "jobs/metric_fields", form: metric_form %><% end %>
+          </div>
+          <template data-metrics-target="template">
+            <%= form.fields_for :metrics, Metric.new, child_index: "888888" do |metric_form| %><%= render "jobs/metric_fields", form: metric_form %><% end %>
+          </template>
+          <div class="heading">
+            <button type="button" class="button" data-action="metrics#add">Add metric</button>
+            <output data-metrics-target="total" aria-live="polite"></output>
+          </div>
+        </div>
+      <% end %>
     </section>
-  <% end %>
+  </div>
 
   <%= form.submit job.new_record? ? "Create job" : "Save job", class: "button button--primary" %>
 <% end %>
