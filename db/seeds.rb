@@ -1,5 +1,5 @@
 # Sample data for trying HirePurpose locally. Everyone's password is "password".
-# Start over any time with: bin/rails db:seed:replant
+# Start over any time with: bin/setup --reset (db/sample_data.rb adds more)
 
 return unless Rails.env.local?
 return if Account.exists?

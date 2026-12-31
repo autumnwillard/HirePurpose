@@ -44,6 +44,12 @@ class HiringTest < ApplicationSystemTestCase
     rate "Skills", 5
     rate "Experience", 2
     assert_text "Use the suggestion: Strong contender"
+
+    # Picking a face sticks it in the slot; going back to the suggestion clears it.
+    find("input[type=radio][value='on_the_fence']", visible: :all).click
+    assert_selector ".slot .face--on_the_fence"
+    choose "Use the suggestion", exact: false, allow_label_click: true
+    assert_text "Stick a face here"
     click_on "Submit feedback"
     assert_text "Add a note for “Tell me about a project”"
     fill_in "Tell me about a project (required)", with: "Clear and honest"
@@ -55,14 +61,30 @@ class HiringTest < ApplicationSystemTestCase
     click_on "Designer"
     find("[aria-label='Theo Two: Strong contender']").click
     within("dialog[open]") { assert_text "Clear and honest" and click_on "Close" }
+    # Both pages have this button, so wait for each page before pressing it.
     click_on "Cam Candidate"
-    click_on "Advance to Final"
+    assert_page "Cam Candidate"
+    click_on "Move to Final: Cam Candidate"
+    within("dialog[open]") { assert_text "Move Cam Candidate to Final?" and click_on "Cancel" }
+    assert_no_selector "dialog[open]"
+    assert_text "Designer, Screen"
+
+    # The job page asks too, and comes back to the board.
+    click_on "Designer"
+    assert_page "Designer"
+    click_on "Move to Final: Cam Candidate"
+    click_on "Yes, move"
     assert_text "Cam Candidate moved to Final."
+    wait_for_motion
+    click_on "Cam Candidate"
+    assert_page "Cam Candidate"
     click_on "Reject"
     click_on "Yes, reject"
     assert_text "Cam Candidate was moved to Rejected."
     click_on "Rejected (1)"
+    assert_text "Back to active candidates" # The job page links to them too.
     click_on "Cam Candidate"
+    assert_page "Cam Candidate"
     click_on "Restore"
     assert_text "Cam Candidate is back in Final."
   end
@@ -73,7 +95,21 @@ class HiringTest < ApplicationSystemTestCase
       fill_in "Email", with: user.email_address
       fill_in "Password", with: "password"
       click_on "Sign in"
-      assert_text "Waiting on you"
+      assert_text "Your jobs"
+    end
+
+    # Turbo can show a saved copy of a page first, and clicks on that copy get lost.
+    def assert_page(heading)
+      assert_selector "h1", text: heading
+      assert_no_selector "html[data-turbo-preview]"
+    end
+
+    # A card that just moved hops into place, and a click can miss it in the air.
+    def wait_for_motion
+      page.evaluate_async_script <<~JS
+        const done = arguments[0]
+        Promise.allSettled(document.getAnimations().map(animation => animation.finished)).then(() => done())
+      JS
     end
 
     def metric_rows = all(".metric-row")

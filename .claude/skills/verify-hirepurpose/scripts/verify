@@ -191,7 +191,7 @@ class Checks
       session.fill_in "Email", with: "#{name.downcase}@example.com"
       session.fill_in "Password", with: "password"
       session.click_on "Sign in"
-      session.assert_text "Waiting on you"
+      session.assert_text "Your jobs"
     end
 
     # Someone from a different company, made the way a real person would.
@@ -200,7 +200,7 @@ class Checks
       session.visit "/registration/new"
       OUTSIDER.each { |label, value| session.fill_in label, with: value }
       session.click_on "Sign up"
-      session.assert_text "Waiting on you"
+      session.assert_text "Your jobs"
     end
 
     def check_person(name)

@@ -4,9 +4,10 @@ class JobsController < ApplicationController
 
   def show
     @job = Current.user.jobs.find(params[:id])
-    @rejected, active = access.candidates.partition(&:rejected?)
+    @rejected = access.ranked(access.candidates.select(&:rejected?))
     @showing_rejected = params[:show] == "rejected"
-    @groups = access.ranked(@showing_rejected ? @rejected : active).group_by(&:round).sort_by { |round, _| round.position }
+    @groups = @showing_rejected ? @rejected.group_by(&:round).sort_by { |round, _| round.position } : access.board
+    @next_rounds = @job.rounds.each_cons(2).to_h
   end
 
   def new

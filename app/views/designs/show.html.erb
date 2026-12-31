@@ -21,6 +21,7 @@
   <div style="display: flex; flex-wrap: wrap; gap: 0.75rem">
     <button type="button" class="button button--primary">Submit feedback</button>
     <button type="button" class="button">Save draft</button>
+    <button type="button" class="button button--soft">Move to Final</button>
     <button type="button" class="button button--danger">Yes, delete</button>
     <button type="button" class="button" disabled>Disabled</button>
   </div>
@@ -40,3 +41,13 @@
   <div class="message">Feedback submitted.</div>
   <p>Body text with <a href="#">a link</a>.</p>
 </section>
+
+<h2 style="margin-top: 1.5rem">Lanes</h2>
+<div class="grid">
+  <% %w[ Screen Panel Team Final ].each.with_index do |name, index| %>
+    <section class="lane <%= tint(index) %>">
+      <h3 class="lane__name"><%= name %> <span class="count">1</span></h3>
+      <div class="tiles"><div class="tile"><h4>Sample Name</h4><div class="faces"><%= face :strong_contender %><%= face :pending %></div></div></div>
+    </section>
+  <% end %>
+</div>

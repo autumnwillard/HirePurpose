@@ -1,6 +1,8 @@
 <% content_for :title, job.title_was %>
-<p class="crumb"><%= link_to "Home", root_path %></p>
-<h1><%= job.title_was %></h1>
+<div class="heading">
+  <h1><%= job.title_was %></h1>
+  <%= yield %>
+</div>
 <% if access.manager? %>
   <nav class="tabs" aria-label="Job">
     <% { "Candidates" => job_path(job), "People" => job_members_path(job), "Rounds" => job_rounds_path(job), "Edit job" => edit_job_path(job) }.each do |name, path| %>

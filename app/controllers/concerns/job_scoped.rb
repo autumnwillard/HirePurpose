@@ -22,6 +22,15 @@ module JobScoped
       raise ActiveRecord::RecordNotFound unless access.can_see_candidate?(@candidate)
     end
 
+    # Buttons on the job page and its rejected list bring you back there.
+    def page_they_came_from
+      case params[:from]
+      when "job" then @job
+      when "rejected" then job_path(@job, show: "rejected")
+      else @candidate
+      end
+    end
+
     def require_manager
       raise ActiveRecord::RecordNotFound unless access.manager?
     end

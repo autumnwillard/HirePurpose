@@ -52,4 +52,49 @@ class JobsControllerTest < ActionDispatch::IntegrationTest
     delete candidate_path(candidate), params: { confirmation: "delete" }
     assert_not Candidate.exists?(candidate.id)
   end
+
+  test "the board shows empty rounds and names of early candidates only to managers" do
+    reviewer = users(:two)
+    job = create_job(manager: @manager, rounds: { "Screen" => [], "Final" => [ reviewer ] })
+    create_candidate(job, "Early Bird")
+
+    get job_path(job)
+    assert_equal %w[ Screen Final ], css_select(".lane__name").map { |h2| h2.text.split.first }
+
+    sign_in_as reviewer
+    get job_path(job)
+    assert_select ".lane", 0
+    assert_select "main", text: /Early Bird/, count: 0
+  end
+
+  test "moving and restoring from the board come back to it" do
+    job = create_job(manager: @manager, rounds: { "Screen" => [], "Final" => [] })
+    candidate = create_candidate(job)
+
+    post candidate_advancement_path(candidate), params: { round_id: round(job, "Screen").id, next_round_id: round(job, "Final").id, from: "job" }
+    assert_redirected_to job
+    follow_redirect!
+    assert_select ".tile--moved a", candidate.name
+
+    candidate.reload.reject!
+    delete candidate_rejection_path(candidate), params: { from: "job" }
+    assert_redirected_to job
+    assert_not candidate.reload.rejected?
+
+    candidate.reject!
+    delete candidate_rejection_path(candidate), params: { from: "rejected" }
+    assert_redirected_to job_path(job, show: "rejected")
+  end
+
+  test "panelists see rejected candidates from their rounds, without a way to restore them" do
+    reviewer = users(:two)
+    job = create_job(manager: @manager, rounds: { "Screen" => [], "Final" => [ reviewer ] })
+    create_candidate(job, "Early Bird").reject!
+    create_candidate(job, "Late Bird", round: "Final").reject!
+
+    sign_in_as reviewer
+    get job_path(job)
+    assert_equal [ "Late Bird" ], css_select(".rejected li").map { |li| li.text.squish }
+    assert_select "button", text: "Restore", count: 0
+  end
 end
