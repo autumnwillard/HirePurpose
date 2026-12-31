@@ -7,7 +7,7 @@ description: Prove HirePurpose works by driving the real app in a browser as eac
 
 `bin/ci` checks the code. This checks the running app the way people use it. Do both.
 
-It runs its own server, on a free port, with its own database and fresh sample data. Autumn's local data and any server on port 3000 are left alone. Emails are written to `tmp/letter_opener`, never sent.
+It runs its own server, on a free port, with its own database and fresh sample data. Your local data and any server on port 3000 are left alone. Emails are written to `tmp/letter_opener`, never sent.
 
 ## Check feedback privacy
 
@@ -49,9 +49,9 @@ Do the real steps in the browser. Don't set things up through the console and ca
 
 ## When it fails
 
-- **A visibility check fails:** treat it as a privacy leak until you know otherwise. Compare it with Sharing in `SPEC.md` and fix the app. Never change the expected tables to get a pass; that needs Autumn's approval.
-- **"Sample data matches the expected tables" fails:** `db/seeds.rb` changed. Work the tables out again by hand from `SPEC.md`, not by copying what the app shows, and tell Autumn.
-- **It won't start or was interrupted:** run `verify stop`, then try again. Never kill servers by name; one may be Autumn's.
+- **A visibility check fails:** treat it as a privacy leak until you know otherwise. Compare it with Sharing in `SPEC.md` and fix the app. Never change the expected tables to get a pass; that needs the owner's approval.
+- **"Sample data matches the expected tables" fails:** `db/seeds.rb` changed. Work the tables out again by hand from `SPEC.md`, not by copying what the app shows, and tell the owner.
+- **It won't start or was interrupted:** run `verify stop`, then try again. Never kill servers by name; one may be the owner's.
 
 ## Reporting
 

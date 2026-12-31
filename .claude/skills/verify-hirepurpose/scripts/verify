@@ -107,7 +107,7 @@ class Checks
   OUTSIDER = { "Your name" => "Olive Outsider", "Company" => "Other Company", "Email" => "olive@example.org", "Password" => "password-123" }
 
   # Expected results, worked out by hand from SPEC.md and db/seeds.rb. Don't
-  # change these to make a run pass without Autumn's approval.
+  # change these to make a run pass without the owner's approval.
   #
   # Screen (Maya, Sam) is shared with Final. Panel (Sam, Priya) is shared with
   # Panel and Final. Final (Maya, Jordan) is private. Maya is hiring manager.

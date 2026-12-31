@@ -1,7 +1,7 @@
 require "test_helper"
 
 # Who can see which feedback, from SPEC.md. Don't change these to make work
-# pass without Autumn's approval (see PLAN.md).
+# pass without the owner's approval (see PLAN.md).
 class FeedbackAccessTest < ActiveSupport::TestCase
   setup do
     @manager, @screener, @panelist, @finalist = users(:one, :two, :three, :four)

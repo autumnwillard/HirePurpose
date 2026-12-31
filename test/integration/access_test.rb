@@ -1,7 +1,7 @@
 require "test_helper"
 
 # Every page and action, tried by people who shouldn't have it. Don't change
-# these to make work pass without Autumn's approval (see PLAN.md).
+# these to make work pass without the owner's approval (see PLAN.md).
 class AccessTest < ActionDispatch::IntegrationTest
   setup do
     @manager, @screener, @finalist, @colleague = users(:one, :two, :three, :four)
