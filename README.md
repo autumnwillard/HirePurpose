@@ -16,18 +16,20 @@ bin/setup   # install, prepare the database, start the server
 bin/ci      # style, security checks and tests
 ```
 
-Open http://localhost:3000. The sample data has four people, all with the password `password`:
+Open http://localhost:3000. The sample data has five jobs and four people, all with the password `password`:
 
 | Sign in as | To see |
 |------------|--------|
-| `maya@example.com` | A hiring manager: everything on Product Designer, plus feedback to give on Support Lead |
-| `sam@example.com` | A panelist in Screen and Panel, with a draft to finish |
-| `priya@example.com` | A panelist in Panel, and the hiring manager for Support Lead |
-| `jordan@example.com` | A panelist in Final, who can see Screen and Panel feedback |
+| `maya@example.com` | A hiring manager on three jobs (one still empty), and a panelist on two |
+| `sam@example.com` | A panelist with a draft to finish, and the hiring manager for Customer Success Lead |
+| `priya@example.com` | A panelist on two jobs, and the hiring manager for Support Lead |
+| `jordan@example.com` | A panelist on three jobs, who sees only some of the candidates and feedback |
 
 Use a private window to be signed in as two people at once. Emails (invitations and password resets) open in your browser instead of being sent.
 
-`bin/rails db:seed:replant` erases your local data and puts the sample data back. http://localhost:3000/design shows every shared style.
+`bin/setup --reset` erases your local data and puts the sample data back.
+
+The data comes in two parts: `db/seeds.rb` is the small set the `verify-hirepurpose` checks depend on, and `db/sample_data.rb` adds the rest. http://localhost:3000/design shows every shared style.
 
 ## Before the first deploy
 
