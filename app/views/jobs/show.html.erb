@@ -28,7 +28,7 @@
               <div class="faces"><%= render partial: "evaluations/face", collection: access.faces_for(candidate) %></div>
               <% if access.manager? %>
                 <% if candidate.rejected? %>
-                  <%= button_to "Restore", candidate_rejection_path(candidate), method: :delete, params: { from: "job" }, class: "button button--soft", aria: { label: "Restore #{candidate.name}" } %>
+                  <%= button_to "Restore", candidate_rejection_path(candidate), method: :delete, params: { from: "rejected" }, class: "button button--soft", aria: { label: "Restore #{candidate.name}" } %>
                 <% elsif (next_round = @next_rounds[round]) %>
                   <%= button_to "Move to #{next_round.name}", candidate_advancement_path(candidate), params: { round_id: round.id, next_round_id: next_round.id, from: "job" }, class: "button button--soft", aria: { label: "Move to #{next_round.name}: #{candidate.name}" } %>
                 <% end %>
@@ -44,7 +44,7 @@
 </div>
 
 <% if @groups.empty? %>
-  <p class="card"><%= @showing_rejected ? "No one has been rejected." : "No candidates have reached your round yet." %></p>
+  <p class="card"><%= @showing_rejected ? "No one has been rejected." : "No active candidates in your rounds." %></p>
 <% end %>
 
 <% unless @showing_rejected %>

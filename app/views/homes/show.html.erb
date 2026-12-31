@@ -30,7 +30,7 @@
             <% board.each do |round, candidates| %><li class="<%= round_tint(round) %>"><b><%= candidates.size %></b> <%= round.name %></li><% end %>
           </ul>
         <% else %>
-          <p class="hint">No candidates have reached your round yet.</p>
+          <p class="hint">No active candidates in your rounds.</p>
         <% end %>
       </div>
     <% end %>

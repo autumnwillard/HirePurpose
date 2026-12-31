@@ -7,10 +7,12 @@
 account = Account.find_by(name: "Sample Company")
 maya, sam, priya, jordan = %w[ maya sam priya jordan ].map { |name| account&.users&.find_by(email_address: "#{name}@example.com") }
 
-if [ maya, sam, priya, jordan ].any?(&:nil?)
-  puts "Skipped the extra sample data: the sample company isn't here."
+designer = account&.jobs&.find_by(title: "Product Designer")
+
+if [ maya, sam, priya, jordan, designer ].any?(&:nil?)
+  puts "Skipped the extra sample data: the sample company isn't here, or it's been changed."
   return
-elsif account.jobs.exists?(title: "Front-End Engineer")
+elsif account.jobs.exists?(title: [ "Front-End Engineer", "Customer Success Lead", "Marketing Writer" ])
   puts "The extra sample data is already loaded."
   return
 end
@@ -67,7 +69,6 @@ end
 
 ActiveRecord::Base.transaction do
   # More company on the board you already have.
-  designer = account.jobs.find_by!(title: "Product Designer")
   add.(designer, "Harper Quinn", { maya => 5, sam => 5 }, { sam => 4 }, files: true)
   add.(designer, "Indigo Flores", { maya => 4, sam => 5 }, { sam => 5, priya => 4 }, { jordan => 5 }, files: true)
   add.(designer, "Jules Okafor", { maya => 3, sam => 2 })

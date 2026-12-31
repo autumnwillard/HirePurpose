@@ -80,5 +80,21 @@ class JobsControllerTest < ActionDispatch::IntegrationTest
     delete candidate_rejection_path(candidate), params: { from: "job" }
     assert_redirected_to job
     assert_not candidate.reload.rejected?
+
+    candidate.reject!
+    delete candidate_rejection_path(candidate), params: { from: "rejected" }
+    assert_redirected_to job_path(job, show: "rejected")
+  end
+
+  test "panelists see rejected candidates from their rounds, without a way to restore them" do
+    reviewer = users(:two)
+    job = create_job(manager: @manager, rounds: { "Screen" => [], "Final" => [ reviewer ] })
+    create_candidate(job, "Early Bird").reject!
+    create_candidate(job, "Late Bird", round: "Final").reject!
+
+    sign_in_as reviewer
+    get job_path(job)
+    assert_equal [ "Late Bird" ], css_select(".rejected li").map { |li| li.text.squish }
+    assert_select "button", text: "Restore", count: 0
   end
 end
