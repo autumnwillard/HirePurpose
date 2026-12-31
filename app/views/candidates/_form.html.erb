@@ -1,30 +1,22 @@
-<%= form_with model: candidate do |form| %>
-    <div>
-      <%= form.label :name %>
-      <%= form.text_field :name %>
-    </div>
-    <div>
-    <%= form.label :phone %>
-    <%= form.telephone_field :phone %>
+<%= form_with model: model, class: "card section" do |form| %>
+  <%= render "shared/errors", record: candidate %>
+  <div class="field">
+    <%= form.label :name, class: "label" %>
+    <%= form.text_field :name, required: true, class: "input" %>
   </div>
-  <div>
-  <%= form.label :email %>
-  <%= form.email_field :email %>
-</div>
-<div>
-<%= form.label :status %>
-<%= form.select :status, Candidate.statuses.keys.map { |s| [s.humanize, s] }, 
-               { class: "form-control" } %>
-</div>
-<div>
-<%= form.label :resume, style: "display: block" %>
-<%= form.file_field :resume, accept: ".pdf,.doc,.docx,.txt,.rtf,.odt" %>
-</div>
-<div>
-<%= form.label :cover_letter, style: "display: block" %>
-<%= form.file_field :cover_letter, accept: ".pdf,.doc,.docx,.txt,.rtf,.odt" %>
-</div>
-    <div class="form-button">
-      <%= form.submit %>
-    </div>
-  <% end %>
+  <p class="hint">Everything below is optional.</p>
+  <div class="columns">
+    <div class="field"><%= form.label :email, class: "label" %><%= form.email_field :email, class: "input" %></div>
+    <div class="field"><%= form.label :phone, class: "label" %><%= form.telephone_field :phone, class: "input" %></div>
+    <div class="field"><%= form.label :linkedin_url, "LinkedIn", class: "label" %><%= form.text_field :linkedin_url, inputmode: "url", class: "input" %></div>
+    <div class="field"><%= form.label :portfolio_url, "Portfolio", class: "label" %><%= form.text_field :portfolio_url, inputmode: "url", class: "input" %></div>
+    <% { resume: "Resume", cover_letter: "Cover letter" }.each do |kind, name| %>
+      <div class="field">
+        <%= form.label kind, name, class: "label" %>
+        <%= form.file_field kind, accept: ".pdf,.doc,.docx,.rtf,.txt", class: "input" %>
+        <p class="hint"><%= candidate.persisted? && candidate.public_send(kind).attached? ? "Choosing a file replaces the current one." : "PDF, Word, RTF or text, up to 10 MB." %></p>
+      </div>
+    <% end %>
+  </div>
+  <%= form.submit candidate.persisted? ? "Save candidate" : "Add candidate", class: "button button--primary" %>
+<% end %>

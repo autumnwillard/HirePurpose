@@ -1,15 +1,19 @@
-<%= tag.div(flash[:alert], style: "color:red") if flash[:alert] %>
-<%= tag.div(flash[:notice], style: "color:green") if flash[:notice] %>
+<% content_for :title, "Sign in" %>
 
-<h1>Login</h1>
-<div class="container">
-<%= form_with url: session_path do |form| %>
-  <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "Enter your email address", value: params[:email_address] %><br>
-  <%= form.password_field :password, required: true, autocomplete: "current-password", placeholder: "Enter your password", maxlength: 72 %><br>
-  <div class="flex-wrapper">
-  <div class="form-button"><%= form.submit "Sign in" %></div>
-  <%= link_to "Forgot password?", new_password_path, class: "forgot-password" %>
-  </div>
-<% end %>
-<p>Don't have an account? <%= link_to "Sign Up", new_registration_path %></P>
+<div class="card card--narrow">
+  <h1>Sign in</h1>
+
+  <%= form_with url: session_path do |form| %>
+    <div class="field">
+      <%= form.label :email_address, "Email", class: "label" %>
+      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", class: "input" %>
+    </div>
+    <div class="field">
+      <%= form.label :password, class: "label" %>
+      <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, class: "input" %>
+    </div>
+    <%= form.submit "Sign in", class: "button button--primary" %>
+  <% end %>
+
+  <p><%= link_to "Forgot password?", new_password_path %> · <%= link_to "Sign up", new_registration_path %></p>
 </div>

@@ -1,19 +1,32 @@
 Rails.application.routes.draw do
-  resource :session
-  resources :passwords, param: :token
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+  root "homes#show"
 
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
+  resource :session, only: %i[ new create destroy ]
+  resource :registration, only: %i[ new create ]
+  resources :passwords, param: :token, only: %i[ new create edit update ]
+  resources :joins, path: "join", param: :token, only: %i[ show update ]
+
+  resources :jobs, only: %i[ new create show edit update ] do
+    resources :rounds, only: %i[ index create update destroy ] do
+      patch :move, on: :member
+    end
+    resources :members, only: %i[ index create update destroy ]
+    resources :invitations, only: :destroy
+    resources :candidates, only: %i[ new create ]
+  end
+
+  resources :candidates, only: %i[ show edit update destroy ] do
+    resource :feedback, only: %i[ edit update ]
+    resource :advancement, only: :create
+    resource :rejection, only: %i[ create destroy ]
+    resources :copies, only: :create
+    get "files/:kind", to: "candidate_files#show", as: :file, constraints: { kind: /resume|cover_letter/ }
+  end
+
+  resources :evaluations, only: :show
+
+  resource :design, only: :show if Rails.env.local?
+
+  # Returns 200 if the app boots with no exceptions, otherwise 500.
   get "up" => "rails/health#show", as: :rails_health_check
-
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-
-  # Defines the root path route ("/")
-  # root "posts#index"
-  root "candidates#index"
-  resources :candidates
-  resources :registrations, only: [:new, :create]
 end

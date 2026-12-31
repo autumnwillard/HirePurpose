@@ -1,0 +1,21 @@
+<% content_for :title, "Join" %>
+
+<div class="card card--narrow">
+  <h1>Join <%= @invitation.job.account.name %></h1>
+  <p><%= @invitation.invited_by.name %> invited you to help hire for <strong><%= @invitation.job.title %></strong>.</p>
+  <%= render "shared/errors", record: @user %>
+
+  <%= form_with model: @user, url: join_path(params[:token]), method: :patch do |form| %>
+    <p><span class="label">Email</span><%= @invitation.email_address %></p>
+    <div class="field">
+      <%= form.label :name, "Your name", class: "label" %>
+      <%= form.text_field :name, required: true, autofocus: true, autocomplete: "name", class: "input" %>
+    </div>
+    <div class="field">
+      <%= form.label :password, "Choose a password", class: "label" %>
+      <%= form.password_field :password, required: true, autocomplete: "new-password", minlength: 8, maxlength: 72, class: "input" %>
+      <p class="hint">At least 8 characters.</p>
+    </div>
+    <%= form.submit "Join", class: "button button--primary" %>
+  <% end %>
+</div>

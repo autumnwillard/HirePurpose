@@ -1,0 +1,20 @@
+<% crown_path = "M34 25 L31 7 L42 15 L50 3 L58 15 L69 7 L66 25 Z" %>
+<svg viewBox="0 0 100 100" aria-hidden="true">
+  <g class="face__shadow" transform="translate(2.5 3.5)">
+    <circle cx="50" cy="55" r="41" stroke="none" />
+    <% if crown %><path d="<%= crown_path %>" transform="rotate(14 50 55)" stroke-width="12" stroke-linejoin="round" /><% end %>
+  </g>
+  <g class="face__sticker">
+    <circle cx="50" cy="55" r="41" stroke="none" />
+    <% if crown %><path d="<%= crown_path %>" transform="rotate(14 50 55)" stroke-width="12" stroke-linejoin="round" /><% end %>
+  </g>
+  <circle class="face__head" cx="50" cy="55" r="35" />
+  <% if lines %>
+    <g class="face__features">
+      <% lines.each do |line| %><path d="<%= line %>" /><% end %>
+      <circle class="face__eye" cx="37" cy="54" r="4.5" />
+      <circle class="face__eye" cx="63" cy="54" r="4.5" />
+    </g>
+  <% end %>
+  <% if crown %><path class="face__crown" d="<%= crown_path %>" transform="rotate(14 50 55)" /><% end %>
+</svg>

@@ -1,0 +1,54 @@
+/* Faces. These fills are reserved: nothing else in the UI uses them. */
+
+.face {
+  --face-line: #1A1A2E;
+
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 2.25rem;
+  aspect-ratio: 1;
+
+  svg { display: block; width: 100%; height: 100%; overflow: visible; }
+}
+
+.face--medium { width: 4rem; }
+.face--large { width: 6rem; }
+
+.face--hell_no { --face-fill: #C8402F; }
+.face--not_a_fit { --face-fill: #F76B15; }
+.face--on_the_fence { --face-fill: #F5B700; }
+.face--strong_contender { --face-fill: #8BC34A; }
+.face--hire_this_person { --face-fill: #2E9E57; }
+.face--pending { --face-fill: #9AA0AE; }
+
+.face__shadow { fill: var(--sticker-shadow); stroke: var(--sticker-shadow); }
+.face__sticker { fill: var(--sticker); stroke: var(--sticker); }
+.face__head { fill: var(--face-fill); stroke: var(--face-line); stroke-width: 3; }
+.face__crown { fill: #FFC93C; stroke: var(--face-line); stroke-width: 3; stroke-linejoin: round; }
+.face__features { fill: none; stroke: var(--face-line); stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
+.face__eye { fill: var(--face-line); stroke: none; }
+.face--pending .face__head { fill-opacity: 0.55; stroke-opacity: 0.45; }
+
+.face::after {
+  content: attr(data-name);
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + 0.4rem);
+  left: 50%;
+  padding: 0.2rem 0.6rem;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--bg);
+  font: 700 0.875rem/1.4 var(--font-body);
+  white-space: nowrap;
+  pointer-events: none;
+  display: none;
+  transform: translateX(-50%);
+}
+
+.face:hover::after,
+a:focus-visible > .face::after { display: block; }
+
+/* Row faces sit at the right edge, so their names open to the left. */
+.faces .face::after { left: auto; right: 0; transform: none; }

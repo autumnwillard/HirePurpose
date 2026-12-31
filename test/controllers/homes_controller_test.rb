@@ -1,0 +1,15 @@
+require "test_helper"
+
+class HomesControllerTest < ActionDispatch::IntegrationTest
+  test "requires signing in" do
+    get root_path
+    assert_redirected_to new_session_path
+  end
+
+  test "shows home when signed in" do
+    sign_in_as users(:one)
+    get root_path
+    assert_response :success
+    assert_select ".logo[aria-label=HirePurpose] svg"
+  end
+end

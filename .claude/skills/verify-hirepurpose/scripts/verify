@@ -1,0 +1,325 @@
+#!/usr/bin/env ruby
+# Drives the real app in a real browser and checks who can see which feedback.
+# Runs its own server on its own port with its own database, so it never
+# touches your local data. See ../SKILL.md.
+#
+#   verify           start fresh, run every check, save evidence, stop
+#   verify start     start a fresh copy and leave it running to explore by hand
+#   verify status    is that copy running and usable?
+#   verify stop      stop that copy and delete its data (evidence stays)
+ROOT = File.expand_path("../../../..", __dir__)
+Dir.chdir ROOT
+ENV["BUNDLE_GEMFILE"] ||= File.join(ROOT, "Gemfile")
+require "bundler/setup"
+require "fileutils"
+require "json"
+require "net/http"
+require "socket"
+require "sqlite3"
+require "capybara"
+require "selenium-webdriver"
+
+# A scratch copy of the app: a database, a port and a server process.
+class Instance
+  FILE = File.join(ROOT, "tmp/verify/instance.json")
+
+  def self.current = File.exist?(FILE) ? new(**JSON.parse(File.read(FILE), symbolize_names: true)) : nil
+
+  def self.start
+    abort "Already running at #{current.url}. Use it, or run: verify stop" if current
+
+    port = TCPServer.open("127.0.0.1", 0) { |server| server.addr[1] }
+    dir = File.join(ROOT, "tmp/verify/instance-#{port}")
+    FileUtils.mkdir_p dir
+    instance = new(pid: nil, port: port, dir: dir)
+    instance.boot
+    instance
+  end
+
+  attr_reader :pid, :port, :dir
+
+  def initialize(pid:, port:, dir:)
+    @pid, @port, @dir = pid, port, dir
+  end
+
+  def url = "http://127.0.0.1:#{port}"
+  def database = File.join(dir, "verify.sqlite3")
+  def log = File.join(dir, "server.log")
+
+  def boot
+    record
+    system(env, "bin/rails", "db:prepare", out: log, err: log) || fail_to_start("Couldn't prepare the database")
+    @pid = spawn(env, "bin/rails", "server", "-b", "127.0.0.1", "-p", port.to_s, out: [ log, "a" ], err: [ log, "a" ])
+    Process.detach(pid)
+    record
+    60.times { return if usable?; sleep 0.5 }
+    fail_to_start "The server didn't become ready"
+  end
+
+  # Ready means the sign-in page works, not just that something answers.
+  def usable?
+    response = Net::HTTP.get_response(URI("#{url}/session/new"))
+    response.code == "200" && response.body.include?("Sign in")
+  rescue SystemCallError, EOFError
+    false
+  end
+
+  # Checked before stopping it, in case the process number was reused.
+  def ours?
+    pid && File.readlink("/proc/#{pid}/cwd") == ROOT && File.read("/proc/#{pid}/cmdline").match?(/\b#{port}\b/)
+  rescue SystemCallError
+    false
+  end
+
+  def stop
+    if ours?
+      Process.kill("TERM", pid)
+      50.times { ours? ? sleep(0.1) : break }
+      abort "Server #{pid} didn't stop. Its data is still in #{dir}" if ours?
+    end
+    # The sample resume is stored in storage/ next to your real local files.
+    if File.exist?(database)
+      system(env, "bin/rails", "runner", "ActiveStorage::Attachment.find_each(&:purge)", out: File::NULL, err: File::NULL) ||
+        abort("Couldn't remove the sample files. Data is still in #{dir}")
+    end
+    FileUtils.rm_rf dir
+    FileUtils.rm_f FILE
+  end
+
+  private
+    def env
+      { "RAILS_ENV" => "development", "DATABASE_URL" => "sqlite3:#{database}", "PIDFILE" => File.join(dir, "server.pid"),
+        "PORT" => port.to_s, "LAUNCHY_DRY_RUN" => "true" }
+    end
+
+    def record = File.write(FILE, JSON.dump(pid: pid, port: port, dir: dir))
+
+    def fail_to_start(message)
+      output = File.exist?(log) ? File.readlines(log).last(30).join : ""
+      stop
+      abort "#{message}.\n#{output}"
+    end
+end
+
+class Checks
+  JOB = "Product Designer"
+  EVERYONE = %w[ Maya Sam Priya Jordan ]
+  OUTSIDER = { "Your name" => "Olive Outsider", "Company" => "Other Company", "Email" => "olive@example.org", "Password" => "password-123" }
+
+  # Expected results, worked out by hand from SPEC.md and db/seeds.rb. Don't
+  # change these to make a run pass without the owner's approval.
+  #
+  # Screen (Maya, Sam) is shared with Final. Panel (Sam, Priya) is shared with
+  # Panel and Final. Final (Maya, Jordan) is private. Maya is hiring manager.
+  FEEDBACK = {
+    "Alex Rivera"   => [ "Screen Maya", "Screen Sam", "Panel Sam", "Panel Priya" ], # now in Final
+    "Blair Chen"    => [ "Screen Maya", "Screen Sam", "Panel Priya" ],              # now in Panel
+    "Casey Morgan"  => [ "Screen Maya" ],                                           # now in Panel
+    "Drew Patel"    => [ "Screen Maya" ],                                           # now in Screen, plus Sam's draft
+    "Emery Walsh"   => [],                                                          # now in Screen
+    "Frankie Stone" => [ "Screen Maya" ]                                            # rejected in Screen
+  }
+  VISIBLE = {
+    "Maya" => FEEDBACK,
+    # Submitted in Panel for Alex, so sees Priya's there. Not yet for Blair.
+    "Sam" => { "Alex Rivera" => [ "Screen Sam", "Panel Sam", "Panel Priya" ], "Blair Chen" => [ "Screen Sam" ],
+               "Casey Morgan" => [], "Drew Patel" => [], "Emery Walsh" => [], "Frankie Stone" => [] },
+    # Candidates still in Screen haven't reached Priya.
+    "Priya" => { "Alex Rivera" => [ "Panel Sam", "Panel Priya" ], "Blair Chen" => [ "Panel Priya" ], "Casey Morgan" => [] },
+    # Only Alex has reached Final, and both earlier rounds are shared with it.
+    "Jordan" => { "Alex Rivera" => FEEDBACK["Alex Rivera"] },
+    "Outsider" => {}
+  }
+
+  attr_reader :failures
+
+  def initialize(instance, evidence)
+    @instance, @evidence = instance, evidence
+    @failures, @sessions, @results, @shots = [], {}, [], 0
+    Capybara.register_driver(:verify) do |app|
+      options = Selenium::WebDriver::Chrome::Options.new(args: %w[ --headless=new --window-size=1400,1000 ])
+      Capybara::Selenium::Driver.new(app, browser: :chrome, options: options)
+    end
+    Capybara.run_server = false
+    Capybara.app_host = instance.url
+    Capybara.enable_aria_label = true
+    Capybara.default_max_wait_time = 5
+  end
+
+  def run
+    load_ids
+    check_sample_data
+    EVERYONE.each { |name| sign_in name }
+    sign_up_outsider
+    VISIBLE.each_key { |name| check_person name }
+    check_submitting_opens_the_round
+  rescue Capybara::CapybaraError, Selenium::WebDriver::Error::WebDriverError, KeyError => error
+    check("The run finished", false, "#{error.class}: #{error.message.lines.first&.strip}")
+    @sessions.each { |name, session| shoot(session, "stopped-#{name.downcase}") rescue nil }
+  ensure
+    @sessions.each_value(&:quit)
+    File.write File.join(@evidence, "results.txt"), @results.join("\n") + "\n"
+  end
+
+  private
+    def load_ids
+      db = SQLite3::Database.new(@instance.database, readonly: true)
+      @job_id = db.get_first_value("SELECT id FROM jobs WHERE title = ?", [ JOB ])
+      @candidates = db.execute("SELECT name, id FROM candidates WHERE job_id = ?", [ @job_id ]).to_h
+      @evaluations = db.execute(<<~SQL, [ @job_id ]).to_h { |id, *key, submitted| [ key, { id: id, submitted: !submitted.nil? } ] }
+        SELECT evaluations.id, candidates.name, rounds.name || ' ' || users.name, evaluations.submitted_at FROM evaluations
+        JOIN candidates ON candidates.id = evaluations.candidate_id
+        JOIN rounds ON rounds.id = evaluations.round_id JOIN users ON users.id = evaluations.user_id
+        WHERE candidates.job_id = ?
+      SQL
+    ensure
+      db&.close
+    end
+
+    # If db/seeds.rb changes, the tables above have to be worked out again.
+    def check_sample_data
+      submitted = @evaluations.select { |_, evaluation| evaluation[:submitted] }.keys
+      expected = FEEDBACK.flat_map { |candidate, given| given.map { |who| [ candidate, who ] } }
+      drafts = @evaluations.keys - submitted
+      same = submitted.sort == expected.sort && drafts == [ [ "Drew Patel", "Screen Sam" ] ] && @candidates.keys.sort == FEEDBACK.keys.sort
+      check "Sample data matches the expected tables", same, "db/seeds.rb changed. Update FEEDBACK and VISIBLE from SPEC.md."
+    end
+
+    def sign_in(name)
+      session = @sessions[name] = Capybara::Session.new(:verify)
+      session.visit "/"
+      session.fill_in "Email", with: "#{name.downcase}@example.com"
+      session.fill_in "Password", with: "password"
+      session.click_on "Sign in"
+      session.assert_text "Waiting on you"
+    end
+
+    # Someone from a different company, made the way a real person would.
+    def sign_up_outsider
+      session = @sessions["Outsider"] = Capybara::Session.new(:verify)
+      session.visit "/registration/new"
+      OUTSIDER.each { |label, value| session.fill_in label, with: value }
+      session.click_on "Sign up"
+      session.assert_text "Waiting on you"
+    end
+
+    def check_person(name)
+      session, visible = @sessions.fetch(name), VISIBLE.fetch(name)
+      if name == "Outsider"
+        check "Outsider can't open the job", status(session, "/jobs/#{@job_id}") == 404
+      else
+        check_list session, name, visible.keys - [ "Frankie Stone" ], "/jobs/#{@job_id}", "active"
+        check_list session, name, visible.keys & [ "Frankie Stone" ], "/jobs/#{@job_id}?show=rejected", "rejected"
+      end
+      @candidates.each { |candidate, id| check_candidate session, name, candidate, id, visible[candidate] }
+      @evaluations.each { |(candidate, who), evaluation| check_direct_link session, name, candidate, who, evaluation, visible[candidate] }
+      resume = status(session, "/candidates/#{@candidates.fetch("Alex Rivera")}/files/resume")
+      check "#{name} #{visible.key?("Alex Rivera") ? "can" : "can't"} open Alex's resume", resume == (visible.key?("Alex Rivera") ? 200 : 404), "got #{resume}"
+    end
+
+    def check_list(session, name, expected, path, label)
+      session.visit path
+      session.assert_selector "nav.filter"
+      actual = session.all(".group .row__main a", wait: 0).map(&:text)
+      shoot session, "#{name.downcase}-#{label}"
+      check "#{name} sees the right #{label} candidates", actual.sort == expected.sort, "expected #{expected.sort}, got #{actual.sort}"
+    end
+
+    def check_candidate(session, name, candidate, id, expected)
+      path = "/candidates/#{id}"
+      if expected.nil?
+        got = status(session, path)
+        return check("#{name} can't open #{candidate}", got == 404, "got #{got}")
+      end
+      session.visit path
+      session.assert_selector "h1", text: candidate
+      actual = shown_feedback(session)
+      shoot session, "#{name.downcase}-#{candidate.split.first.downcase}"
+      check "#{name} sees the right feedback on #{candidate}", actual.sort == expected.sort, "expected #{expected.sort}, got #{actual.sort}"
+    end
+
+    # Hiding a link isn't enough: the address itself has to refuse.
+    def check_direct_link(session, name, candidate, who, evaluation, visible)
+      allowed = evaluation[:submitted] && visible.to_a.include?(who)
+      got = status(session, "/evaluations/#{evaluation[:id]}")
+      kind = evaluation[:submitted] ? "feedback" : "draft"
+      check "#{name} #{allowed ? "can" : "can't"} open the link to #{candidate} / #{who} #{kind}", got == (allowed ? 200 : 404), "got #{got}"
+    end
+
+    def check_submitting_opens_the_round
+      session = @sessions.fetch("Sam")
+      path = "/candidates/#{@candidates.fetch("Blair Chen")}"
+      session.visit "#{path}/feedback/edit"
+      session.all("fieldset .rating").each { |rating| rating.find("input[type=radio][value='4']", visible: :all).click }
+      session.fill_in "Walk me through a project you're proud of. (required)", with: "Clear about the tradeoffs."
+      session.click_on "Save draft"
+      session.assert_text "Draft saved"
+      session.visit path
+      check "Sam's draft on Blair doesn't reveal Priya's feedback", shown_feedback(session) == [ "Screen Sam" ], "got #{shown_feedback(session)}"
+
+      session.click_on "Give feedback"
+      session.click_on "Submit feedback"
+      session.assert_text "Feedback submitted."
+      shoot session, "sam-blair-after-submitting"
+      actual = shown_feedback(session)
+      check "Submitting shows Sam the Panel feedback on Blair", actual.sort == [ "Panel Priya", "Panel Sam", "Screen Sam" ], "got #{actual}"
+      session.visit "#{path}/feedback/edit"
+      check "Submitted feedback can't be edited", session.has_text?("There's no feedback to give here right now.")
+    end
+
+    # "Round Reviewer" for each piece of feedback on the candidate page.
+    def shown_feedback(session)
+      session.evaluate_script(<<~JS)
+        Array.from(document.querySelectorAll("article")).map(article => {
+          let heading = article.previousElementSibling
+          while (heading && heading.tagName != "H3") heading = heading.previousElementSibling
+          return `${heading?.textContent.trim()} ${article.querySelector(".evaluation__header strong").textContent.trim()}`
+        })
+      JS
+    end
+
+    def status(session, path)
+      session.evaluate_async_script("const done = arguments[1]; fetch(arguments[0], { redirect: 'manual' }).then(r => done(r.status), e => done(String(e)))", path)
+    end
+
+    def shoot(session, name)
+      session.save_screenshot File.join(@evidence, format("%02d-%s.png", @shots += 1, name))
+    end
+
+    def check(name, passed, detail = nil)
+      line = "#{passed ? "PASS" : "FAIL"}  #{name}#{" (#{detail})" if detail && !passed}"
+      @results << line
+      @failures << line unless passed
+      puts line
+    end
+end
+
+case ARGV.first
+when nil
+  instance = Instance.start
+  evidence = File.join(ROOT, "tmp/verify", Time.now.strftime("evidence-%Y%m%d-%H%M%S"))
+  FileUtils.mkdir_p evidence
+  checks = Checks.new(instance, evidence)
+  begin
+    checks.run
+  ensure
+    FileUtils.cp instance.log, File.join(evidence, "server.log")
+    instance.stop
+  end
+  puts "\nEvidence: #{evidence}"
+  puts checks.failures.empty? ? "Everything passed." : "#{checks.failures.size} failed:\n#{checks.failures.join("\n")}"
+  exit checks.failures.empty?
+when "start"
+  instance = Instance.start
+  puts "Running at #{instance.url} with fresh sample data. Stop it with: verify stop"
+when "status"
+  instance = Instance.current or abort "Not running."
+  abort "Recorded at #{instance.url}, but it isn't usable. Run: verify stop" unless instance.ours? && instance.usable?
+  puts "Running at #{instance.url} (process #{instance.pid}). Log: #{instance.log}"
+when "stop"
+  instance = Instance.current or abort "Not running."
+  instance.stop
+  puts "Stopped."
+else
+  abort File.readlines(__FILE__)[1..9].map { |line| line.delete_prefix("# ").delete_prefix("#") }.join
+end

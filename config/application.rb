@@ -9,7 +9,13 @@ Bundler.require(*Rails.groups)
 module HirePurpose
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 8.0
+    config.load_defaults 8.1
+
+    # Uploads are resumes and cover letters, so no image resizing.
+    config.active_storage.variant_processor = :disabled
+
+    # Files are private, so there are no public file links. See CandidateFilesController.
+    config.active_storage.draw_routes = false
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.

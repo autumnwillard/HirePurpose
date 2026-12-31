@@ -1,0 +1,55 @@
+require "test_helper"
+
+class JobsControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    @manager = users(:one)
+    sign_in_as @manager
+  end
+
+  test "creates a job with metrics, questions and rounds" do
+    post jobs_path, params: { round_names: [ "Screen", "", "Final" ], job: { title: "Designer", metrics_attributes: {
+      "0" => { name: "Skills", weight: "70", questions_attributes: { "0" => { text: "Why design?", required: "1" }, "1" => { text: "" } } },
+      "1" => { name: "Communication", weight: "30" }
+    } } }
+    job = Job.last
+    assert_redirected_to job_members_path(job)
+    assert_equal [ 70, 30 ], job.metrics.map(&:weight)
+    assert_equal [ "Why design?" ], job.metrics.first.questions.map(&:text)
+    assert_equal %w[ Screen Final ], job.rounds.map(&:name)
+  end
+
+  test "explains weights that don't add up" do
+    post jobs_path, params: { job: { title: "Designer", metrics_attributes: { "0" => { name: "Skills", weight: "70" } } } }
+    assert_response :unprocessable_entity
+    assert_select "[role=alert]", /must total 100%/
+  end
+
+  test "round settings ignore people and rounds from outside the job" do
+    job = create_job(manager: @manager)
+    foreign_round = create_job(manager: @manager).rounds.first
+    patch job_round_path(job, job.rounds.first), params: { round: { name: "Screen", sharing: "shared", user_ids: [ @manager.id, users(:outsider).id, users(:two).id ], viewer_round_ids: [ job.rounds.first.id, foreign_round.id ] } }
+
+    round = job.rounds.first
+    assert_equal [ @manager ], round.reviewers
+    assert_equal [ round ], round.viewer_rounds
+  end
+
+  test "copies candidates only to jobs the person manages" do
+    job = create_job(manager: @manager)
+    candidate = create_candidate(job)
+    post candidate_copies_path(candidate), params: { other_job_id: create_job(manager: users(:two)).id }
+    assert_response :not_found
+
+    other = create_job(manager: @manager)
+    post candidate_copies_path(candidate), params: { other_job_id: other.id }
+    assert_equal [ candidate.name ], other.candidates.map(&:name)
+  end
+
+  test "deleting a candidate takes typing delete" do
+    candidate = create_candidate(create_job(manager: @manager))
+    delete candidate_path(candidate), params: { confirmation: "yes" }
+    assert Candidate.exists?(candidate.id)
+    delete candidate_path(candidate), params: { confirmation: "delete" }
+    assert_not Candidate.exists?(candidate.id)
+  end
+end

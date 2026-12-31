@@ -1,21 +1,23 @@
 class CandidatesController < ApplicationController
-  allow_unauthenticated_access
-  before_action :set_candidate, only: %i[ show edit update ]
-  def index
-    @candidates = Candidate.order(status: :desc)
-  end
+  include JobScoped
+  before_action :set_managed_job, only: %i[ new create ]
+  before_action :set_candidate, except: %i[ new create ]
+  before_action :require_manager, only: %i[ edit update destroy ]
 
   def show
+    @feedback = access.submitted_for(@candidate).group_by(&:round)
+    @other_jobs = Current.user.managed_jobs.where.not(id: @job.id).order(:title) if access.manager?
   end
 
   def new
-    @candidate = Candidate.new
+    @candidate = @job.candidates.new
   end
 
   def create
-    @candidate = Candidate.new(candidate_params)
+    @candidate = @job.candidates.new(candidate_params.merge(round: @job.rounds.first))
+
     if @candidate.save
-      redirect_to @candidate
+      redirect_to @job, notice: "#{@candidate.name} was added."
     else
       render :new, status: :unprocessable_entity
     end
@@ -26,23 +28,31 @@ class CandidatesController < ApplicationController
 
   def update
     if @candidate.update(candidate_params)
-      redirect_to @candidate
+      redirect_to @candidate, notice: "Candidate saved."
     else
       render :edit, status: :unprocessable_entity
     end
   end
 
   def destroy
-    @candidate.destroy
-    redirect_to candidates_path
+    if params[:confirmation].to_s.strip.downcase != "delete"
+      redirect_to @candidate, alert: "Type “delete” to confirm."
+    elsif @candidate.job.exclusively { @candidate.destroy }
+      redirect_to @job, notice: "#{@candidate.name} was deleted."
+    else
+      redirect_to @candidate, alert: @candidate.errors.full_messages.to_sentence
+    end
   end
 
   private
     def set_candidate
-      @candidate = Candidate.find(params[:id])
+      params[:candidate_id] = params[:id]
+      super
     end
 
+    # Leaves out file fields with no new file, so saving doesn't remove one.
     def candidate_params
-      params.expect(candidate: [ :name, :notes, :phone, :email, :status, :resume, :cover_letter ])
+      params.expect(candidate: %i[ name email phone linkedin_url portfolio_url resume cover_letter ])
+        .reject { |key, value| key.in?(%w[ resume cover_letter ]) && !value.is_a?(ActionDispatch::Http::UploadedFile) }
     end
 end

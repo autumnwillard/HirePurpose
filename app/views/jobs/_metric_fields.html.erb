@@ -1,0 +1,23 @@
+<fieldset class="metric-row" data-row data-metrics-target="row" <%= "hidden" if form.object.marked_for_destruction? %>>
+  <%= form.hidden_field :_destroy, value: form.object.marked_for_destruction? ? 1 : 0, data: { destroy: true } %>
+  <div class="inline-row">
+    <div class="grow">
+      <%= form.label :name, "Metric", class: "label" %>
+      <%= form.text_field :name, required: true, class: "input" %>
+    </div>
+    <div class="weight">
+      <%= form.label :weight, "Weight %", class: "label" %>
+      <%= form.number_field :weight, min: 1, max: 100, step: 1, class: "input", data: { weight: true, action: "input->metrics#showTotal" } %>
+    </div>
+    <button type="button" class="button" data-action="metrics#remove">Remove</button>
+  </div>
+  <div class="questions" data-controller="rows" data-rows-placeholder-value="999999">
+    <div data-rows-target="list">
+      <%= form.fields_for :questions do |question_form| %><%= render "jobs/question_fields", form: question_form %><% end %>
+    </div>
+    <template data-rows-target="template">
+      <%= form.fields_for :questions, Question.new, child_index: "999999" do |question_form| %><%= render "jobs/question_fields", form: question_form %><% end %>
+    </template>
+    <button type="button" class="link-button" data-action="rows#add">Add an interview question</button>
+  </div>
+</fieldset>

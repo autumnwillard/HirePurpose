@@ -1,5 +1,3 @@
-<h1>Add Candidate</h1>
-<div class="container">
-<%= render "form", candidate: @candidate %>
-</div>
-<%= link_to "Cancel", candidates_path %>
+<%= render "jobs/header", job: @job %>
+<h2>Add a candidate</h2>
+<%= render "form", model: [ @job, @candidate ], candidate: @candidate %>

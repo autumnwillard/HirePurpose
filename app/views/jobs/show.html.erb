@@ -1,0 +1,37 @@
+<%= render "jobs/header", job: @job %>
+<% if @job.description.present? %>
+  <details class="card description">
+    <summary>Job description</summary>
+    <%= simple_format @job.description %>
+  </details>
+<% end %>
+
+<div class="heading">
+  <nav class="filter" aria-label="Show">
+    <%= link_to "Active", job_path(@job), aria: { current: ("page" unless @showing_rejected) } %>
+    <%= link_to "Rejected (#{@rejected.size})", job_path(@job, show: "rejected"), aria: { current: ("page" if @showing_rejected) } %>
+  </nav>
+  <%= link_to "Add candidate", new_job_candidate_path(@job), class: "button button--primary" if access.manager? %>
+</div>
+
+<% @groups.each do |round, candidates| %>
+  <section class="group">
+    <h2><%= round.name %></h2>
+    <ul class="list">
+      <% candidates.each do |candidate| %>
+        <li class="card row">
+          <strong class="row__main"><%= link_to candidate.name, candidate %></strong>
+          <div class="faces"><%= render partial: "evaluations/face", collection: access.faces_for(candidate) %></div>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<% if @groups.empty? %>
+  <p class="card">
+    <% if @showing_rejected %>No one has been rejected.
+    <% elsif access.manager? %>No candidates yet.
+    <% else %>No candidates have reached your round yet.<% end %>
+  </p>
+<% end %>

@@ -1,0 +1,5 @@
+<% if face.evaluation %>
+  <%= link_to evaluation_path(face.evaluation), data: { turbo_frame: "modal" } do %><%= face(face.evaluation.status, reviewer: face.user) %><% end %>
+<% else %>
+  <%= face(:pending, reviewer: face.user) %>
+<% end %>
