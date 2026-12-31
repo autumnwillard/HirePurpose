@@ -40,7 +40,7 @@ Drive it with the browser tools you have, or a short Capybara script like the on
 | Rounds and sharing | Job → Rounds, as Maya | The people in the chosen rounds see the feedback, and no one else does |
 | Add a candidate | Job → Add candidate, as Maya | They're listed in the first round and the resume opens |
 | Give feedback | Home → Give feedback, as Sam | The suggested status changes with the ratings, a picked face sticks in the slot, and "Feedback submitted." appears |
-| Move, reject, restore | Job page and candidate page, as Maya | The candidate changes round, or moves to Rejected and back, and you stay on the page you were on |
+| Move, reject, restore | Job page and candidate page, as Maya | Moving asks first and Cancel changes nothing. The candidate changes round, or moves to Rejected and back, and you stay on the page you were on |
 | Delete | Emery Walsh, as Maya | Needs "delete" typed. Not offered once there's feedback |
 | Invite someone | Job → People, as Maya | The link in `tmp/letter_opener` joins them, once |
 | Looks | `/design`, and the page you changed | Lines up at desktop, tablet and phone width |

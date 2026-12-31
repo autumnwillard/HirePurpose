@@ -30,7 +30,7 @@
                 <% if candidate.rejected? %>
                   <%= button_to "Restore", candidate_rejection_path(candidate), method: :delete, params: { from: "rejected" }, class: "button button--soft", aria: { label: "Restore #{candidate.name}" } %>
                 <% elsif (next_round = @next_rounds[round]) %>
-                  <%= button_to "Move to #{next_round.name}", candidate_advancement_path(candidate), params: { round_id: round.id, next_round_id: next_round.id, from: "job" }, class: "button button--soft", aria: { label: "Move to #{next_round.name}: #{candidate.name}" } %>
+                  <%= render "candidates/move", candidate: candidate, next_round: next_round, button_class: "button--soft", from: "job" %>
                 <% end %>
               <% end %>
             </li>

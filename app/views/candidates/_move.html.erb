@@ -1,0 +1,12 @@
+<%# locals: (candidate:, next_round:, button_class: "", from: nil) %>
+<div class="move" data-controller="modal">
+  <button type="button" class="button <%= button_class %>" data-action="modal#open" aria-label="Move to <%= next_round.name %>: <%= candidate.name %>">Move to <%= next_round.name %></button>
+  <dialog class="dialog" data-modal-target="dialog" aria-label="Move to <%= next_round.name %>">
+    <h2>Move <%= candidate.name %> to <%= next_round.name %>?</h2>
+    <p>You can't move them back. Anyone who hasn't submitted feedback for <%= candidate.round.name %> won't be able to.</p>
+    <div class="actions">
+      <%= button_to "Yes, move", candidate_advancement_path(candidate), params: { round_id: candidate.round_id, next_round_id: next_round.id, from: from }.compact, class: "button button--primary" %>
+      <form method="dialog"><button class="button">Cancel</button></form>
+    </div>
+  </dialog>
+</div>

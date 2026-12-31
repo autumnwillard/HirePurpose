@@ -59,7 +59,7 @@ class JobsControllerTest < ActionDispatch::IntegrationTest
     create_candidate(job, "Early Bird")
 
     get job_path(job)
-    assert_equal %w[ Screen Final ], css_select(".lane h2").map { |h2| h2.text.split.first }
+    assert_equal %w[ Screen Final ], css_select(".lane__name").map { |h2| h2.text.split.first }
 
     sign_in_as reviewer
     get job_path(job)

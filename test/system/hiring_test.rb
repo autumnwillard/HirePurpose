@@ -62,8 +62,17 @@ class HiringTest < ApplicationSystemTestCase
     find("[aria-label='Theo Two: Strong contender']").click
     within("dialog[open]") { assert_text "Clear and honest" and click_on "Close" }
     click_on "Cam Candidate"
-    click_on "Move to Final"
+    click_on "Move to Final: Cam Candidate"
+    within("dialog[open]") { assert_text "Move Cam Candidate to Final?" and click_on "Cancel" }
+    assert_no_selector "dialog[open]"
+    assert_text "Designer, Screen"
+
+    # The job page asks too, and comes back to the board.
+    click_on "Designer"
+    click_on "Move to Final: Cam Candidate"
+    click_on "Yes, move"
     assert_text "Cam Candidate moved to Final."
+    click_on "Cam Candidate"
     click_on "Reject"
     click_on "Yes, reject"
     assert_text "Cam Candidate was moved to Rejected."
